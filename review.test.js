@@ -1,0 +1,110 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {analyze} = require("./engine");
+const enumerate = require("./oracle");
+const Race = require("./race");
+
+test("agreement rejects missing or relabelled rows, false gaps and a tied solo witness", () => {
+  for (const mutate of [
+    r => r.results = [],
+    r => r.results[0].id = "Z",
+    r => r.results[0].ranks[0].times = [0,0],
+    r => r.results[0].gaps.push({from:1,to:1,tick:1}),
+    r => r.results[0].ranks.reverse()
+  ]) {
+    const report = analyze("A 0..1\nB 0..1");
+    mutate(report);
+    assert.equal(Race.verify(report,enumerate).matches,false,mutate.toString());
+  }
+  const jumped = analyze("A 0..2\nB 1..1\nC 1..1");
+  jumped.results[0].gaps[0].tick--;
+  assert.equal(Race.verify(jumped,enumerate).matches,false);
+});
+
+// An alternative decision procedure. Guess the exact subset strictly ahead.
+// Each such rival imposes t >= its minimum + 1. Every other rival imposes
+// t <= its maximum. Intersect those conditions with the focal interval.
+function subsets(boxes,i) {
+  const ranks = new Set();
+  const rivals = boxes.filter((_,j)=>j!==i);
+  for (let mask=0; mask<2**rivals.length; mask++) {
+    let [lo,hi] = boxes[i], rank = 1;
+    rivals.forEach(([a,b],j) => {
+      if (mask & (1<<j)) {
+        rank++;
+        if (a >= lo) lo = a+1n;
+      } else if (b < hi) hi = b;
+    });
+    if (lo <= hi) ranks.add(rank);
+  }
+  return [...ranks].sort((a,b)=>a-b);
+}
+
+test("independent BigInt subset intersections across huge widths and one-tick gaps", () => {
+  const top = 999999999999999n;
+  const domain = [[0n,0n],[0n,top],[1n,1n],[1n,top-1n],[top-1n,top],[top,top]];
+  const ids = ["A","A0","Z_9","Z_A"];
+  for (let code=0; code<domain.length**4; code++) {
+    const boxes = ids.map((_,i)=>domain[Math.floor(code/6**i)%6]);
+    const input = boxes.map(([lo,hi],i)=>ids[i]+" "+lo+".."+hi).reverse().join("\r\n");
+    const r = analyze(input);
+    r.results.forEach((row,i)=>{
+      assert.equal(row.id,ids[i]);
+      assert.deepEqual(row.ranks.map(w=>w.rank),subsets(boxes,i));
+      for (const {rank,times} of row.ranks) {
+        const values = times.map(BigInt);
+        values.forEach((v,k)=>assert.ok(boxes[k][0]<=v && v<=boxes[k][1]));
+        assert.equal(values.sort((a,b)=>a<b?-1:a>b?1:0).indexOf(BigInt(times[i]))+1,rank);
+      }
+    });
+  }
+});
+
+test("group constraints by every pair of endpoints, including a binding distant predecessor", () => {
+  // Any group j needs at least j-i extra ticks after the lower limit of group i.
+  // This checks every pair directly, without the forward scheduling recurrence.
+  const groups = [["X","X1"],["Y"],["Z","Z0"],["Z1"]];
+  const top = 999999999999999n;
+  for (const base of [0n,top-10n]) {
+    for (let x=0n; x<=5n; x++) for (let z=1n; z<=9n; z++) {
+      const windows = [[x,9n],[0n,10n],[1n,9n],[0n,10n],[0n,z],[0n,z]]
+        .map(([a,b])=>[base+a,base+b]);
+      const ids = groups.flat();
+      const level = ids.map(id=>groups.findIndex(g=>g.includes(id)));
+      const possible = windows.every(([lo],i)=>windows.every(([,hi],j)=>
+        level[j]<level[i] || lo+BigInt(level[j]-level[i])<=hi));
+      const input = ids.map((id,i)=>id+" "+windows[i].join("..")).join("\n");
+      const result = analyze(input,"X1 = X > Y > Z0 = Z > Z1").challenge;
+      assert.equal(result.possible,possible,input);
+      if (possible) {
+        const values = result.times.map(BigInt);
+        values.forEach((v,i)=>{
+          assert.ok(windows[i][0]<=v && v<=windows[i][1]);
+          values.forEach((w,j)=>assert.equal(Math.sign(Number(v-w)),Math.sign(level[i]-level[j])));
+        });
+      }
+    }
+  }
+  const blocked = analyze("A 999999999999999..999999999999999\nB 0..999999999999999","A>B");
+  assert.match(blocked.challenge.reason,/at least 1000000000000000 µs.*B must finish by 999999999999999/);
+});
+
+test("closed endpoints, literal limits and separator ambiguity", () => {
+  const a = "Z_9999999999\t500000000000000 +/- 499999999999999";
+  const r = analyze(a+"\nA 1..1","Z_9999999999=A");
+  assert.equal(r.riders[1].lo,1);
+  assert.equal(r.riders[1].hi,999999999999999);
+  assert.equal(r.results[0].first.status,"guaranteed");
+  assert.equal(r.results[0].solo.status,"possible");
+  assert.equal(r.results[1].first.status,"possible");
+  assert.equal(r.results[1].solo.status,"impossible");
+  assert.deepEqual(r.challenge.times,[1,1]);
+  const full = "A"+" ".repeat(4091)+"0..0";
+  assert.equal(analyze(full,"A".padStart(512)).challenge.possible,true);
+  assert.throws(()=>analyze(full+"\n"),/4096/);
+  assert.throws(()=>analyze(full,"A".padStart(513)),/512/);
+  for (const s of ["A 0..1\u2028","A\u00a00..1","A 0…1","A 1 +/- −1","A 0..1\r","A 1 +/- 000"]) {
+    assert.throws(()=>analyze(s),/Line 1/);
+  }
+});

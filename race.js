@@ -61,27 +61,42 @@ const Race = (() => {
     if (boxes.length > 6 || count > 20000) return {supported:false};
     const { total, outcomes, orders } = oracle(boxes);
     const status = n => n === total ? "guaranteed" : n ? "possible" : "impossible";
-    const inside = times => times.length === boxes.length && boxes.every(([a,b],i) =>
+    const inside = times => Array.isArray(times) && times.length === boxes.length && boxes.every(([a,b],i) =>
       Number.isSafeInteger(times[i]) && a <= times[i] && times[i] <= b);
     const rank = (times,i) => times.filter(t => t < times[i]).length + 1;
-    const ok = report.results.every((r,i) => {
-      const o = outcomes[i];
-      return status(o.wins) === r.first.status && status(o.solos) === r.solo.status &&
-        Math.min(...o.ranks) === r.best && Math.max(...o.ranks) === r.worst &&
-        o.ranks.size === r.ranks.length && new Set(r.ranks.map(w => w.rank)).size === o.ranks.size &&
-        r.ranks.every(w => o.ranks.has(w.rank) && inside(w.times) && rank(w.times,i) === w.rank);
+    const ok = report.results.length === outcomes.length && outcomes.every((o,i) => {
+      const r = report.results[i];
+      const ranks = [...o.ranks].sort((a,b) => a-b);
+      if (!r || r.id !== report.riders[i].id || status(o.wins) !== r.first.status ||
+          status(o.solos) !== r.solo.status || ranks[0] !== r.best ||
+          ranks.at(-1) !== r.worst || ranks.length !== r.ranks.length) return false;
+      let gaps = 0;
+      for (const [k,expected] of ranks.entries()) {
+        const w = r.ranks[k];
+        if (!w || w.rank !== expected || !inside(w.times) || rank(w.times,i) !== expected) return false;
+        // A tied first doesn't demonstrate sole first when a solo win is feasible.
+        if (expected === 1 && o.solos && w.times.some((t,j) => i !== j && t === w.times[i])) return false;
+        if (expected > ranks[k-1] + 1) {
+          const gap = r.gaps[gaps++];
+          if (!gap || gap.from !== ranks[k-1]+1 || gap.to !== expected-1 ||
+              !Number.isSafeInteger(gap.tick) || gap.tick <= boxes[i][0] || gap.tick > boxes[i][1] ||
+              o.observations.some(({value,rank}) => value < gap.tick ? rank >= gap.from : rank <= gap.to)) return false;
+        }
+      }
+      return r.gaps.length === gaps;
     });
     let orderOK = true;
     if (report.challenge) {
       const {claim,possible,times} = report.challenge;
       const letters = report.riders.map((_,i) => String.fromCharCode(65+i));
       const normalized = claim.replace(/[A-Z][A-Z0-9_]*/g, id => letters[report.riders.findIndex(r => r.id === id)]);
-      orderOK = orders.has(normalized) === possible;
-      if (possible) {
+      orderOK = normalized.split(/[>=]/).sort().join() === letters.join() &&
+        orders.has(normalized) === possible;
+      if (possible && inside(times)) {
         const groups = [...new Set(times)].sort((a,b) => a-b)
           .map(t => letters.filter((_,i) => times[i] === t).join("="));
-        orderOK = orderOK && inside(times) && groups.join(">") === normalized;
-      }
+        orderOK = orderOK && groups.join(">") === normalized;
+      } else if (possible || times !== undefined) orderOK = false;
     }
     return {supported:true, total, orders:orders.size, matches:ok && orderOK};
   }
