@@ -38,6 +38,7 @@ function player(slider, button, duration, draw, reverse) {
     button.setAttribute("aria-label","Pause");
     if (reverse && sign < 0) reverse.textContent = "Ⅱ";
     function step(now) {
+      if (reduced.matches) return finish();
       const value = start + sign * Math.max(0, now - then) * 1000 / duration;
       seek(value);
       if (value <= 0 && sign < 0 || value >= 1000 && sign > 0) stop();
@@ -48,7 +49,7 @@ function player(slider, button, duration, draw, reverse) {
   slider.oninput = () => { stop(); seek(slider.value); };
   button.onclick = () => frame == null ? play(1) : stop();
   if (reverse) reverse.onclick = () => play(-1);
-  const finish = () => { stop(); seek(1000); };
+  const finish = () => { seek(1000); stop(); };
   reduced.addEventListener("change", finish);
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
   return { play, finish, stop };
@@ -110,9 +111,21 @@ function comparison() {
         el.style.color = palette[i%4];
         el.innerHTML = bike;
         const cross = timeline.crossing(times[i]);
-        marks.push({el,cross});
-        const output = node("span",times[i] + " µs",lane);
+        marks.push({el,cross,time:times[i]});
+        const output = node("button",times[i] + " µs",lane,"tick");
         output.dataset.time = times[i];
+        output.setAttribute("aria-label","Freeze both replays at " + r.id + " crossing, " + times[i] + " microseconds");
+        output.onclick = () => {
+          control.stop();
+          $("scrub").value = cross;
+          // A range thumb has limited resolution. Keep the selected integer instant
+          // separate so its rounding cannot change a crossing decision.
+          $("clock").value = times[i] + " µs";
+          for (const m of marks) {
+            m.el.style.left = Race.front(cross,m.cross) + "%";
+            m.el.classList.toggle("across",times[i] >= m.time);
+          }
+        };
       });
     });
     $("scale").textContent = "Shared crossing window · " + timeline.start + " – " + timeline.end + " µs";

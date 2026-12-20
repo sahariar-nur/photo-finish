@@ -45,7 +45,7 @@ h1 span { color:var(--hot) }
 .athlete svg { display:block; width:100% }
 .athlete:nth-child(2) { bottom:26%; width:min(31vw,56svh); z-index:3 }
 .athlete:nth-child(3) { bottom:40%; width:min(23vw,39svh); z-index:2 }
-.athlete:nth-child(4) { bottom:46%; width:min(14vw,25svh); z-index:1 }
+.athlete:nth-child(4) { bottom:51%; width:min(12vw,23svh); z-index:1 }
 .stripe { position:absolute; left:90%; height:86%; bottom:0; width:3px; background:var(--hot); box-shadow:0 0 0 1px white,0 0 14px #ff4f254d; z-index:5 }
 .stripe b { position:absolute; top:0; left:50%; transform:translateX(-50%); color:white; background:#c9330b; padding:5px 11px; font:bold 12px var(--mono); letter-spacing:.15em }
 .stripe:after { content:""; position:absolute; inset:35px -12px 0 4px; background:repeating-linear-gradient(transparent 0 9px,#31486685 9px 10px) }
@@ -72,7 +72,8 @@ article { background:white; border:1px solid var(--line); border-radius:16px; bo
 .lane { display:grid; grid-template-columns:19% 1fr 24%; gap:5px; align-items:center; margin:0 18px; border-bottom:1px solid var(--line); font:bold 14px var(--mono); overflow-wrap:anywhere }
 .lane:last-child { border:0 }
 .lane small { display:block; color:var(--muted); font-weight:400; letter-spacing:0 }
-.lane span { text-align:right }
+.tick { text-align:right; padding:0; border:0; color:#153a97; font:inherit; overflow-wrap:anywhere }
+.tick:hover,.tick:focus-visible { text-decoration:underline }
 .road { height:76px; position:relative; background:linear-gradient(#fff,#eef4fa); overflow:hidden }
 .road:after { content:""; position:absolute; background:var(--hot); left:72%; width:2px; top:0; bottom:0 }
 .sprite { position:absolute; top:50%; width:min(47%,118px); transform:translate(-100%,-50%) }
@@ -182,9 +183,14 @@ footer { padding:28px 0 60px }
   #adjust { flex-wrap:wrap }
   #adjust label { flex-basis:40% }
   .lane { grid-template-columns:21% 1fr 27% }
-  .lane span { font-size:11px }
+  .tick { font-size:11px }
   .trace { font-size:13px }
   .note,footer { font-size:13px }
+}
+@media(max-width:350px) {
+  .film b,.film small { font-size:9px }
+  .film { gap:6px; padding:8px }
+  .film output { font-size:11px }
 }
 @media(prefers-reduced-motion:reduce) {
   :root { scroll-behavior:auto }

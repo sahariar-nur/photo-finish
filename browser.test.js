@@ -24,6 +24,9 @@ function exercise() {
   }
   try {
     expect(get("headline").textContent === "3 possible winners.", "opening");
+    get("breakTie").click();
+    expect(get("answer").textContent.includes("9912003") &&
+      get("answer").textContent.includes("9912002"), "one-tick obstruction");
     expect(document.documentElement.scrollWidth <= innerWidth, "horizontal overflow");
     document.querySelectorAll(".row")[2].click();
     expect(get("proof").textContent.includes("Sole first is impossible"), "touching rival");
@@ -72,9 +75,12 @@ function exercise() {
     URL.createObjectURL = oldCreate;
     HTMLAnchorElement.prototype.click = oldClick;
     expect(exported.type === "application/json", "JSON export");
+    const expectedExport = PhotoFinish.analyze(get("data").value, get("claim").value);
+    const visible = id => [...get(id).querySelectorAll("[data-time]")].map(el => Number(el.dataset.time));
+    expectedExport.replays = { A:visible("track"), B:visible("other") };
     const reader = new FileReader();
     reader.onload = () => {
-      const expected = PhotoFinish.evidence(get("data").value, get("claim").value);
+      const expected = JSON.stringify(expectedExport,null,2) + "\n";
       document.body.textContent = reader.result === expected ? "BROWSER_PASS" : "BROWSER_FAIL export";
     };
 
@@ -95,6 +101,16 @@ function exercise() {
           const vector = cells.map(c => Number(c.dataset.time));
           expect(vector.length === expected.riders.length, "panel size");
           expect(cells.every((c,k) => c.textContent === vector[k] + " µs"), "timestamp label");
+          cells.forEach((cell,k) => {
+            cell.click();
+            expect(get("clock").value === cell.textContent, "exact time seek");
+            for (const lane of document.querySelectorAll(".lane")) {
+              const time = Number(lane.querySelector(".tick").dataset.time);
+              const sprite = lane.querySelector(".sprite");
+              expect(sprite.classList.contains("across") === (time <= vector[k]), "crossing order");
+              if (time === vector[k]) expect(sprite.style.left === "72%", "front wheel alignment");
+            }
+          });
           const candidates = Race.outcomes(expected).map(o => o.times);
           if (expected.challenge.possible) candidates.push(expected.challenge.times);
           expect(candidates.some(v => v.join() === vector.join()), "engine witness");
@@ -103,10 +119,6 @@ function exercise() {
         }
       }
     }
-    get("preset").selectedIndex = 1;
-    get("preset").dispatchEvent(new Event("change"));
-    enter("claim","AERO>BOLT=COVE");
-    get("check").click();
     reader.readAsText(exported);
   } catch (error) {
     document.body.textContent = "BROWSER_FAIL " + error.message;

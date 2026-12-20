@@ -99,7 +99,7 @@
       <div class="heading">
         <div><div class="eyebrow">01 / SYNCHRONIZED REPLAY</div>
           <h2>One race, multiple outcomes.</h2></div>
-        <a href="#lab">Change the evidence ↓</a>
+        <a href="#judge" id="breakTie" hidden></a>
       </div>
       <p class="lead" id="question"></p>
       <div id="display">
@@ -116,7 +116,7 @@
           <output id="clock"></output>
         </div>
         <div class="note" id="scale"></div>
-        <p class="note">Illustrative motion. Both panels use the same scale. Exact times appear beside the riders, even when different finishes fall within one pixel.</p>
+        <p class="note">Select any timestamp to freeze both replays at that crossing. Illustrative motion uses a shared scale. Different times may fall within one pixel.</p>
       </div>
     </section>
     <section id="lab">
@@ -177,7 +177,7 @@
           <p id="audit" role="status"></p></div>
         <button id="verify">Run oracle →</button>
       </div>
-      <p class="note">Exports contain the full engine report and last checked valid claim. Editing a claim clears its verdict. The selector and replay position are display preferences.</p>
+      <p class="note">Exports contain the engine report, both replay vectors and the last checked order. Editing a claim clears its verdict. Playback position is excluded.</p>
     </section>
     <footer>PHOTO FINISH &nbsp; / &nbsp; Educational timing analysis · No measured motion or probabilities. <a href="#opening">Back to start ↑</a></footer>
   </div>

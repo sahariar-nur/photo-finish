@@ -12,6 +12,18 @@ function mountReplays() {
   selectedTimes = a.times;
   const n = report.results.filter(r => r.best === 1).length;
   const tieOnly = report.results.find(r => r.best === 1 && r.solo.status === "impossible");
+  $("breakTie").hidden = !tieOnly;
+  if (tieOnly) {
+    $("breakTie").textContent = "Give " + tieOnly.id + " a solo win? Test it ↓";
+    $("breakTie").onclick = () => {
+      // Keep the order among the other riders from the shared-first witness.
+      const times = tieOnly.ranks[0].times;
+      const groups = [...new Set(times)].sort((x,y) => x-y).map(t =>
+        report.riders.filter((r,i) => times[i] === t && r.id !== tieOnly.id).map(r => r.id).join("="));
+      $("claim").value = [tieOnly.id,...groups].join(">");
+      $("challenge").requestSubmit();
+    };
+  }
   const message = tieOnly ? tieOnly.id + " can share first but cannot win alone." :
     n === 1 ? "One rider must finish first." : n + " riders can finish first, including ties.";
   $("question").textContent = message + (same(a.times,b.times) ?
@@ -159,6 +171,7 @@ function update(id, presetClaim) {
   $("error").textContent = problem || "";
   $("data").setAttribute("aria-invalid",!report);
   if (!report) {
+    $("breakTie").hidden = true;
     $("headline").textContent = "Check the evidence.";
     $("question").textContent = $("answer").textContent = $("audit").textContent = problem;
     $("lower").value = $("upper").value = "";
@@ -252,7 +265,9 @@ $("verify").onclick = () => {
     (audit.matches ? "Agreement" : "Mismatch") + " · " + audit.total + " assignments · " + audit.orders + " distinct orders.";
 };
 $("save").onclick = $("download").onclick = () => {
-  const blob = new Blob([PhotoFinish.evidence($("data").value,checked)], {type:"application/json"});
+  const record = PhotoFinish.analyze($("data").value,checked);
+  record.replays = { A:selectedTimes, B:options[$("right").selectedIndex].times };
+  const blob = new Blob([JSON.stringify(record,null,2) + "\n"], {type:"application/json"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "photo-finish.json";
@@ -270,6 +285,6 @@ $("preset").onchange = () => {
 };
 $("preset").onchange();
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", () => {
-  if (a.hash !== "#opening") opening.stop();
+  if (a.hash !== "#opening") opening.finish();
   if (a.hash !== "#race") replay.stop();
 }));
