@@ -16,31 +16,34 @@ node --test
 
 The browser smoke test needs a local Chrome, Chromium or Edge executable. It looks at common locations. If necessary set `CHROME_BIN` to the executable path before testing. Without one, Node reports that test as skipped. The mathematical suite requires only Node. See [verification](VERIFICATION.md).
 
-![Opening sample in Chrome at 1366 by 768. Three riders can finish first including ties.](preview.png)
+![Illustrative finish in Chrome at 1366 by 768](preview.png)
 
-## Try to break the result
+[Watch the 33-second browser demo](media/photo-finish.webm) · [Compare replays](media/replays.png) · [Inspect the contradiction](media/contradiction.png) · [See a valid order](media/challenge.png) · [Try the lab](media/laboratory.png) · [Check the proof](media/proof.png) · [Mobile view](media/mobile.png)
 
-1. Select **COVE**. Its earliest time matches AERO's latest. The two front wheels meet at the line. Select a different rank or rider to change the witness. Replay stops at the first crossing. The colored bars are closed intervals, the dots are the chosen times.
-2. In **Judge challenge**, try `AERO=COVE>BOLT>DUSK`, then `COVE>AERO>BOLT>DUSK`. One character turns a valid tie into an impossible claim. The first order allows both leaders at 9914000 µs. In the second, AERO would need at least 9914001 µs.
-3. Choose **Missing second place**. AERO can finish ahead of two fixed riders, tie them or finish behind both. Select rank 3. Try changing COVE to `COVE 2..2` and watch rank 2 appear.
-4. Reverse an interval or repeat an ID. Invalid evidence clears the display and disables export until corrected. **Export proof** saves the whole analysis and the last checked order if still current.
+## The one-microsecond challenge
 
-Tab to a control and use Enter or Space on a button. Arrow keys adjust the replay slider. Reduced motion hides playback and keeps the scrubber. Everything needed to check an answer is available as text.
+1. Select **Compare finishes**. The opening is always the synthetic Close call race. Both editable panels use the same evidence. AERO wins alone in A. In B, click COVE’s **9912002 µs** to freeze both panels. Two front wheels reach the line together in B.
+2. Select **Give COVE a solo win?**. COVE cannot finish before 9912002. Strictly beating AERO would require AERO to finish at 9912003 or later. That is one tick outside AERO’s window. Change the order to `AERO=COVE>BOLT>DUSK` and check it. Use **Replay this order** to see the exact witness.
+3. In **Proof**, run the oracle. The opening evidence has 5 × 5 × 3 × 3 = 225 timestamp assignments. Check the interval, rank set, possible first, solo first and both complete witnesses in each row. The table scrolls horizontally on narrow screens.
+4. In **Evidence**, try **Missing second place**. AERO can finish ahead of two fixed riders, tie them or finish behind both. Select rank 3. Try changing COVE to `COVE 2..2` and watch rank 2 appear.
+5. Select any rider to inspect its best rank, then choose any attainable rank for replay A. Edit the raw text, apply exact endpoint changes, add a rider with the selected interval or remove the selection. Applying bounds changes the input to a direct interval. Invalid raw evidence hides results and disables export. Invalid drafts leave the prior evidence in force and show an error.
+
+Use Tab, Enter or Space on buttons, arrow keys on the scrubbers and native selectors, and the navigation links to skip directly to any scene. Forward and backward playback share a pause control. Reduced motion suppresses autoplay, play controls and smooth scrolling. All timestamp controls, sliders and numerical answers remain available. The eight cases are editable. Re-select a case to reset the evidence.
 
 ## Input contract
 
 ```text
-AERO 9912000 +/- 2000
-BOLT 9913000 +/- 2000
-COVE 9914000..9916000
-DUSK 9918000..9920000
+AERO 9912000 +/- 2
+BOLT 9912001 +/- 2
+COVE 9912003 +/- 1
+DUSK 9912007 +/- 1
 ```
 
 - 1–16 records on separate lines. LF or CRLF, one optional final line ending. At most 4096 UTF-16 code units. Use spaces or tabs between fields, no surrounding whitespace or empty rows.
 - Unique IDs match `[A-Z][A-Z0-9_]{0,11}`. Each time, uncertainty and derived endpoint is an unsigned decimal integer from 0 through 999999999999999 µs. No leading zeros except 0. No clipping, rounding or exponent syntax.
 - Supply a measured time and symmetric radius with literal `+/-`, or inclusive endpoints joined by `..`. Same origin for all times. Every combination inside the windows is allowed. Rank counts strictly earlier riders plus one. Ties give 1, 1, 3. The headline includes shared first. The inspector tests sole first separately.
 - A complete order uses each ID once, `=` inside tied groups and `>` between groups from earliest to latest. Spaces and tabs around IDs are optional. Limit 512 UTF-16 code units. Invalid syntax is distinct from an impossible order.
-- For Node, `require("./engine.js").analyze(text, order)` returns the report, and `evidence(text, order)` returns its deterministic JSON with a final LF. Omit the order or pass an empty string for analysis only. Timestamp vectors follow sorted rider IDs. Every attainable rank has a witness. The export contains input values, bounds, assumptions, reasons and any checked claim. Replay position and unsubmitted edits to the claim are excluded.
+- For Node, `require("./engine.js").analyze(text, order)` returns the report, and `evidence(text, order)` returns its deterministic JSON with a final LF. Omit the order or pass an empty string for analysis only. Timestamp vectors follow sorted rider IDs. Every attainable rank has a witness. The export contains input values, bounds, assumptions, reasons and any checked claim. Browser downloads extend the report with `replays.A` and `replays.B` in the same ID order. Replay position and unsubmitted edits to the claim are excluded. A checked impossible order is exported with its contradiction.
 
 ## What the result means
 

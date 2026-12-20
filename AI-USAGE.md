@@ -5,3 +5,9 @@ The human participant supplied the PHOTO FINISH name, tagline, flagship concept,
 OpenAI Codex (GPT-6.3 Astra) performed the Mission 001 research, prior-art review, alternative comparison, model design, proof writing, validation rules, algorithms, JavaScript and HTML/CSS implementation, branding, hand-authored SVG geometry, browser testing, documentation and local Git operations. The preview is an actual screenshot of the page. No project source was imported from personal projects. No paid service or model is used at runtime.
 
 Codex also wrote the separate exhaustive oracle, generators and browser test and interpreted the results. The oracle uses a different algorithm from production but shares its AI author. The tests and proof require human scrutiny. The participant should review the source and practice [the walkthrough](EXPLAIN-TO-OWNER.md) before submitting. Git had no configured author, so commits use an explicit local assistant identity. No timestamps were overridden. No external publication or submission was performed.
+
+## Mission 002
+
+The participant set the creative direction and confirmed registration. Codex (GPT-6.3 Astra) authored the new stadium and cyclist SVGs, motion and responsive layout, synchronized comparison, evidence controls, challenge builder, proof inspector, browser oracle adapter, tests and updated guides. It retained the Mission 001 production solver and engine test file unchanged. The example windows were narrowed to enable live exhaustive enumeration while keeping the touching-endpoint problem.
+
+Codex ran browser automation locally, inspected screenshots, recorded browser frames and used an existing FFmpeg installation for the silent WebM. This tool is not an application dependency. No stock imagery, copied event graphics, model calls at runtime, new packages or external publishing were used. Owner confirmation of registration does not constitute human review of this code.

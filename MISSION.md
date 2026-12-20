@@ -32,9 +32,15 @@ PHOTO FINISH · When the clock cannot decide. The mark is a pair of cobalt wheel
 
 Mission 001 delivers a freeze frame, two-second illustrative approach, witness switching, timeline, proof inspector, live evidence edits, order challenge and export. Native controls preserve keyboard access. The reduced-motion path opens directly at the finish and leaves the scrubber available.
 
-### Next mission in order
+### Priorities recorded at the end of Mission 001
 
 1. Have the participant defend the proof and the oracle. Try to falsify the published grammar, tie semantics, gap explanations and exported witnesses from a fresh checkout.
 2. Build a short, skippable opening around COVE's one-tick contradiction. Cut from two wheels on the line to the exact touching endpoints. Offer side-by-side replays with the same scale and a static equivalent. Keep all motion clearly illustrative.
 3. Test actual keyboard navigation, focus, screen readers, 200% zoom, touch and a second browser. Improve long-field navigation at 16 riders. Check the target laptop in normal use without repeating GPU benchmarks.
 4. Freeze the demo, prepare a small downloadable static build or captioned video and complete the release gates above only with publication authorization.
+
+## Mission 002 · Signature experience
+
+The owner confirmed registration. The implementation preserves the math and replaces the opening illustration with an original stadium scene. A linked two-panel viewer, selectable exact crossings, editable timing laboratory, order constructor, verifier and eight adversarial presets now work offline. A silent local video and screenshots are under media/. No optional sound was added. The opening stays fixed to the synthetic starter race. The panels respond to changes in evidence.
+
+The remaining priorities are owner review, screen reader and physical-device checks, a second browser and a final release rehearsal. Keep the public-access and submission gates above closed until explicitly authorized. The 12:00 UTC internal target on 21 December remains distinct from the 18:00 UTC official cutoff.
