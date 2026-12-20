@@ -44,6 +44,9 @@ function compare(boxes, claims = []) {
       const after = observations.filter(o => o.value >= gap.tick);
       assert.equal(Math.max(...before.map(o => o.rank)), gap.from - 1);
       assert.equal(Math.min(...after.map(o => o.rank)), gap.to + 1);
+      // The explanation names the rivals tied on the tick just before the gap.
+      const fixed = boxes.filter(([lo, hi], j) => j !== i && lo === hi && hi === gap.tick - 1);
+      assert.ok(fixed.length >= gap.to - gap.from + 2);
       for (let r = gap.from; r <= gap.to; r++) explained.push(r);
     }
     assert.deepEqual(explained, missing);

@@ -86,26 +86,33 @@ const Race = (() => {
       }
       return r.gaps.length === gaps;
     });
-    // Only null denotes an unchecked order in a solver report.
-    let orderOK = report.challenge === null;
-    if (report.challenge) {
-      const {claim,possible,times} = report.challenge;
-      const letters = report.riders.map((_,i) => String.fromCharCode(65+i));
-      const groups = typeof claim === "string" ? claim.split(">").map(group =>
-        group.split("=").map(id => letters[report.riders.findIndex(r => r.id === id)])) : [];
-      const tokens = groups.flat().sort();
-      const normalized = groups.map(group => group.join("=")).join(">");
-      orderOK = tokens.length === letters.length && tokens.every((id,i) => id === letters[i]) &&
-        groups.every(group => group.every((id,i) => i === 0 || id > group[i-1])) &&
-        orders.has(normalized) === possible;
-      if (possible && inside(times)) {
-        const groups = [...new Set(times)].sort((a,b) => a-b)
-          .map(t => letters.filter((_,i) => times[i] === t).join("="));
-        orderOK = orderOK && groups.join(">") === normalized;
-      } else if (possible || times !== undefined) orderOK = false;
-    }
-    return {supported:true, total, orders:orders.size, matches:ok && orderOK};
+    const matches = ok && checkOrder(report, orders, inside);
+    return {supported:true, total, orders:orders.size, matches};
   }
+
+  // Translate ID groups into the oracle's alphabetical rider indices. Require
+  // a permutation, with canonical ordering within each tied group.
+  function checkOrder({challenge, riders}, orders, inside) {
+    if (challenge === null) return true;
+    if (typeof challenge?.claim !== "string") return false;
+    const {claim, possible, times} = challenge;
+    const letters = riders.map((_, i) => String.fromCharCode(65 + i));
+    const byId = new Map(riders.map((rider, i) => [rider.id, letters[i]]));
+    const groups = claim.split(">").map(group => group.split("=").map(id => byId.get(id)));
+    const tokens = groups.flat().sort();
+    if (tokens.length !== letters.length || tokens.some((id, i) => id !== letters[i])) return false;
+    if (groups.some(group => group.some((id, i) => i > 0 && id <= group[i - 1]))) return false;
+
+    const normalized = groups.map(group => group.join("=")).join(">");
+    if (orders.has(normalized) !== possible) return false;
+    if (!possible) return times === undefined;
+    if (!inside(times)) return false;
+
+    const ticks = [...new Set(times)].sort((a, b) => a - b);
+    const realized = ticks.map(t => letters.filter((_, i) => times[i] === t).join("="));
+    return realized.join(">") === normalized;
+  }
+
   const fileLimit = 256 * 1024;
   function proof(text, order, A, B) {
     const result = solver.analyze(text,order);

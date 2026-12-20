@@ -83,6 +83,29 @@ function populate(extra) {
   $("right").selectedIndex = alternate < 0 ? Math.min(1,options.length-1) : alternate;
 }
 
+function impossibleRank(row, rider, rank) {
+  const peers = report.riders.filter(p => p !== rider);
+  if (rank < row.best) {
+    const ahead = peers.filter(p => p.hi < rider.lo).map(p => p.id);
+    return "Even at " + rider.lo + " µs, " + rider.id + " finishes behind " +
+      ahead.join(", ") + ". Best rank is " + row.best + ".";
+  }
+  if (rank > row.worst) {
+    const count = row.worst - 1;
+    return "By " + rider.id + "’s latest finish at " + rider.hi + " µs, " +
+      (count === 0 ? "no rival can be ahead." : "at most " + count + " can be ahead.") +
+      " Rank " + rank + " requires " + (rank - 1) + " ahead.";
+  }
+  const gap = row.gaps.find(g => g.from <= rank && rank <= g.to);
+  // Crossing this boundary moves a block of fixed-time rivals ahead at once.
+  const tick = gap.tick - 1;
+  const fixed = peers.filter(p => p.lo === tick && p.hi === tick);
+  const names = new Intl.ListFormat("en").format(fixed.map(p => p.id));
+  const before = gap.from === 2 ? "no one can be ahead" : "at most " + (gap.from - 2) + " can be ahead";
+  return names + " are tied at " + tick + " µs. Through that tick, " + before +
+    ". From " + gap.tick + " µs, at least " + gap.to + " must be ahead.";
+}
+
 function rankMap(proof, row, rider) {
   const ranges = RankCheck.windows(report.riders, selected);
   const active = rankAt(selectedTimes, selected);
@@ -96,15 +119,11 @@ function rankMap(proof, row, rider) {
   detail.id = "rankDetail";
 
   function inspect(rank) {
-    const {earliest, latest} = ranges[rank - 1];
-    const gap = row.gaps.find(g => g.from <= rank && rank <= g.to);
     for (const button of choices.querySelectorAll(".unreachable")) {
       button.setAttribute("aria-expanded", Number(button.dataset.rank) === rank);
     }
     detail.className = "bad";
-    const reason = gap ? gap.reason :
-      rider.id + " would need to finish no earlier than " + earliest + " µs and no later than " + latest + " µs.";
-    detail.textContent = "Rank " + rank + " impossible. " + reason;
+    detail.textContent = "Rank " + rank + " impossible. " + impossibleRank(row, rider, rank);
   }
 
   for (const {rank} of ranges) {
@@ -159,7 +178,7 @@ function paintProfile() {
     const button = node("button","",$("rows"),"row");
     const label = results[i].first.status;
     button.setAttribute("aria-pressed", i === selected);
-    button.setAttribute("aria-label",r.id + ", first " + label + ". Show best rank.");
+    button.setAttribute("aria-label",r.id + ", window " + r.lo + " to " + r.hi + " microseconds, first " + label + ". Show best rank.");
     node("strong",r.id,button);
     const bar = node("span","",button,"interval");
     bar.style.color = palette[i%4];

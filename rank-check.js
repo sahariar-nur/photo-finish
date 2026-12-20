@@ -20,12 +20,12 @@ const RankCheck = (() => {
   }
 
   function verify({riders, results}) {
-    if (results.length !== riders.length) return false;
+    if (!Array.isArray(results) || results.length !== riders.length) return false;
     return riders.every((rider, i) => {
       const row = results[i];
       const allowed = windows(riders, i).filter(w => w.earliest <= w.latest);
       if (row?.id !== rider.id || row.best !== allowed[0].rank ||
-          row.worst !== allowed.at(-1).rank || row.ranks?.length !== allowed.length) return false;
+          row.worst !== allowed.at(-1).rank || !Array.isArray(row.ranks) || row.ranks.length !== allowed.length) return false;
 
       return allowed.every(({rank}, j) => {
         const witness = row.ranks[j];

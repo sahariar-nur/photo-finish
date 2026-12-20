@@ -34,6 +34,12 @@ function exercise() {
     get("preset").selectedIndex = 0;
     get("preset").dispatchEvent(new Event("change"));
     expect(get("headline").textContent === "3 possible winners.", "opening");
+    enter("data", "A 0..0\nB 1..1");
+    document.querySelector(".unreachable").click();
+    expect(get("rankDetail").textContent.includes("no rival can be ahead"), "worse than worst");
+    get("rows").children[1].click();
+    document.querySelector(".unreachable").click();
+    expect(get("rankDetail").textContent.includes("finishes behind A"), "better than best");
     get("gapDemo").click();
     expect(document.activeElement.dataset.rank === "2" && get("rankDetail").textContent.includes("Rank 2 impossible"),
       "gap shortcut focuses the contradiction");
@@ -87,7 +93,7 @@ function exercise() {
     expect(rankButtons.length === 3 && rankButtons[1].classList.contains("unreachable"), "gap between attainable ranks");
     const prior = get("left").value;
     rankButtons[1].click();
-    expect(get("rankDetail").textContent.includes("at least 2 must") &&
+    expect(get("rankDetail").textContent.includes("BOLT and COVE are tied at 1 µs") && get("rankDetail").textContent.includes("at least 2 must") &&
       get("left").value === prior && rankButtons[1].getAttribute("aria-expanded") === "true", "inspect gap without changing replay");
     enter("lower", "1");
     rankButtons[2].click();
