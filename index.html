@@ -91,7 +91,7 @@
       <button id="introPlay" aria-label="Replay opening">↻</button>
       <div><b>THE FINAL MICROSECOND</b><small>Illustration · synthetic race</small></div>
       <input id="introSeek" type="range" min="0" max="1000" value="1000" aria-label="Opening progress">
-      <output id="introTime"></output>
+      <output id="introTime" aria-label="Opening finish time"></output>
     </div>
   </section>
   <div class="wrap">
@@ -113,7 +113,7 @@
           <button id="reverse" aria-label="Play backward">◀</button>
           <button id="play" class="primary">▶ Replay</button>
           <input id="scrub" type="range" min="0" max="1000" value="1000" aria-label="Synchronized replay progress">
-          <output id="clock"></output>
+          <output id="clock" aria-label="Replay time or playback state"></output>
         </div>
         <div class="note" id="scale"></div>
         <p class="note">Select any timestamp to freeze both replays at that crossing. Illustrative motion uses a shared scale. Different times may fall within one pixel.</p>

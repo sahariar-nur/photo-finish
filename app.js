@@ -63,10 +63,13 @@ function populate(extra) {
     options.forEach(o => $(id).add(new Option(o.label)));
   }
   const shared = report.results.find(r => r.best === 1 && r.solo.status === "impossible");
-  const alternate = shared && !same(options[0].times,shared.ranks[0].times)
+  // Two different timestamp vectors can represent the very same finish order.
+  // Compare against the accepted claim when it is about to become panel A.
+  const primary = extra ?? options[0].times;
+  const differentOrder = times => times.some((_,i) => rankAt(times,i) !== rankAt(primary,i));
+  const alternate = shared && differentOrder(shared.ranks[0].times)
     ? options.findIndex(o => same(o.times,shared.ranks[0].times))
-    : options.findIndex(o =>
-    o.times.some((_,i) => rankAt(o.times,i) !== rankAt(options[0].times,i)));
+    : options.findIndex(o => differentOrder(o.times));
   $("right").selectedIndex = alternate < 0 ? Math.min(1,options.length-1) : alternate;
 }
 

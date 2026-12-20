@@ -29,6 +29,12 @@ function exercise() {
       get("answer").textContent.includes("9912002"), "one-tick obstruction");
     get("tryTie").click();
     expect(get("answer").textContent.startsWith("Possible.") && get("claim").value === "AERO=COVE>BOLT>DUSK", "one-click tie repair");
+    get("compare").click();
+    const leaders = id => [...get(id).querySelectorAll(".lane")]
+      .filter(lane => lane.querySelector("small").textContent === "FIRST")
+      .map(lane => lane.querySelector("b").textContent);
+    expect(leaders("track").join() === "AERO,COVE" && leaders("other").join() === "AERO",
+      "starter comparison shows a tie against a solo win");
     const rejected = new DataTransfer();
     rejected.setData("text/plain","A\n>B");
     get("claim").dispatchEvent(new ClipboardEvent("paste",{clipboardData:rejected,cancelable:true}));
