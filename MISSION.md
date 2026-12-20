@@ -25,3 +25,16 @@ Qualitative comparison under the four criteria, given roughly 32 hours to our fr
 | Blind Spot | Place emergency beacons and expose uncovered corridor segments | Rational line intersections, tangency, coincident walls. Independent continuous oracle difficult. | Geometry degeneracies leave high review risk. | Strong spatial demo, weaker verification in time. |
 
 PHOTO FINISH wins on the combination of educational utility, testability and immediate visual stakes. The event homepage itself has a photo finish effect, so the theme alone carries little novelty. [FinishLynx](https://www.finishlynx.com/product/finishlynx-results-software/) acquires line-scan timing evidence. [Rising](https://arxiv.org/abs/2107.03459) studied interval ranking and [rankUncertainty](https://rdrr.io/cran/rankUncertainty/man/isCompatible.html) already checks ranking compatibility. Our contribution is a discrete, tie-aware counterexample lab with reproducible alternative finishes. No claim of a first or of official timing authority.
+
+## Brand and signature experience
+
+PHOTO FINISH · When the clock cannot decide. The mark is a pair of cobalt wheel traces beside a thin vermilion finish line. Bright white paper, an ice-blue timing grid, navy type and four jersey colors distinguish the evidence. Slanted typography suggests motion. The upright line stays fixed. No official marks, commercial team designs, image downloads or external fonts.
+
+Mission 001 delivers a freeze frame, two-second illustrative approach, witness switching, timeline, proof inspector, live evidence edits, order challenge and export. Native controls preserve keyboard access. The reduced-motion path opens directly at the finish and leaves the scrubber available.
+
+### Next mission in order
+
+1. Have the participant defend the proof and the oracle. Try to falsify the published grammar, tie semantics, gap explanations and exported witnesses from a fresh checkout. Confirm registration privately.
+2. Build a short, skippable opening around COVE's one-tick contradiction. Cut from two wheels on the line to the exact touching endpoints. Offer side-by-side replays with the same scale and a static equivalent. Keep all motion clearly illustrative.
+3. Test actual keyboard navigation, focus, screen readers, 200% zoom, touch and a second browser. Improve long-field navigation at 16 riders. Check the target laptop in normal use without repeating GPU benchmarks.
+4. Freeze the demo, prepare a small downloadable static build or captioned video and complete the release gates above only with publication authorization.
