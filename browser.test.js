@@ -34,7 +34,7 @@ function exercise() {
     enter("claim", "B=A");
     get("check").click();
     expect(get("answer").textContent.startsWith("Possible."), "shared endpoint");
-    expect(get("clock").value === "2 µs", "witness time");
+    expect([...get("track").querySelectorAll("[data-time]")].every(node => node.textContent === "2 µs"), "witness time");
     enter("claim", "B>A");
     get("check").click();
     expect(get("answer").textContent.startsWith("Impossible."), "strict claim");
@@ -45,8 +45,69 @@ function exercise() {
     get("preset").dispatchEvent(new Event("change"));
     expect(get("proof").textContent.includes("Rank 2 impossible"), "gap");
     document.querySelectorAll(".choices button")[1].click();
-    expect(get("scene").textContent.includes("rank 3"), "rank selection");
-    document.body.textContent = "BROWSER_PASS";
+    expect(get("proof").textContent.includes("rank 3"), "rank selection");
+    get("verify").click();
+    expect(get("audit").textContent.includes("Agreement · 3 assignments"), "oracle");
+    get("add").click();
+    expect(get("data").value.includes("R1 0..2"), "add");
+    get("lower").value = "3";
+    get("apply").click();
+    expect(!get("error").hidden && get("data").value.includes("R1 0..2"), "reject reversed draft");
+    get("lower").value = "2";
+    get("apply").click();
+    expect(get("data").value.includes("R1 2..2"), "adjust");
+    get("remove").click();
+    expect(!get("data").value.includes("R1"), "remove");
+    get("clear").click();
+    for (const value of ["AERO",">","BOLT","=","COVE"]) {
+      [...get("keys").children].find(k => k.textContent === value).click();
+    }
+    get("check").click();
+    expect(get("answer").textContent.startsWith("Possible."), "order builder");
+    const oldCreate = URL.createObjectURL, oldClick = HTMLAnchorElement.prototype.click;
+    let exported;
+    URL.createObjectURL = blob => { exported = blob; return "blob:mock"; };
+    HTMLAnchorElement.prototype.click = () => {};
+    get("save").click();
+    URL.createObjectURL = oldCreate;
+    HTMLAnchorElement.prototype.click = oldClick;
+    expect(exported.type === "application/json", "JSON export");
+    const reader = new FileReader();
+    reader.onload = () => {
+      const expected = PhotoFinish.evidence(get("data").value, get("claim").value);
+      document.body.textContent = reader.result === expected ? "BROWSER_PASS" : "BROWSER_FAIL export";
+    };
+
+    for (const [i,[,text,order]] of Race.cases.entries()) {
+      get("preset").selectedIndex = i;
+      get("preset").dispatchEvent(new Event("change"));
+      expect(get("data").value === text, "preset evidence");
+      get("check").click();
+      const expected = PhotoFinish.analyze(text,order);
+      expect(get("answer").textContent.startsWith(expected.challenge.possible ? "Possible." : "Impossible."), "verdict");
+      get("verify").click();
+      expect(get("audit").textContent.startsWith("Agreement"), "preset oracle");
+      for (const [panel,select] of [["track","left"],["other","right"]]) {
+        for (let j = 0; j < get(select).length; j++) {
+          get(select).selectedIndex = j;
+          get(select).dispatchEvent(new Event("change"));
+          const cells = [...get(panel).querySelectorAll("[data-time]")];
+          const vector = cells.map(c => Number(c.dataset.time));
+          expect(vector.length === expected.riders.length, "panel size");
+          expect(cells.every((c,k) => c.textContent === vector[k] + " µs"), "timestamp label");
+          const candidates = Race.outcomes(expected).map(o => o.times);
+          if (expected.challenge.possible) candidates.push(expected.challenge.times);
+          expect(candidates.some(v => v.join() === vector.join()), "engine witness");
+          expect([...get("matrix").querySelectorAll("tbody tr")].every((row,k) =>
+            row.cells[panel === "track" ? 5 : 6].textContent === String(vector[k])), "proof consistency");
+        }
+      }
+    }
+    get("preset").selectedIndex = 1;
+    get("preset").dispatchEvent(new Event("change"));
+    enter("claim","AERO>BOLT=COVE");
+    get("check").click();
+    reader.readAsText(exported);
   } catch (error) {
     document.body.textContent = "BROWSER_FAIL " + error.message;
   }
@@ -57,7 +118,7 @@ test("offline browser · timeline, tie, scrub, challenge, invalidation, reset an
 }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "finish-test-"));
   try {
-    for (const file of ["engine.js", "app.js", "style.css"]) {
+    for (const file of ["engine.js", "oracle.js", "race.js", "replay.js", "app.js", "style.css", "stadium.svg"]) {
       fs.copyFileSync(path.join(__dirname, file), path.join(dir, file));
     }
     const page = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
@@ -66,11 +127,11 @@ test("offline browser · timeline, tie, scrub, challenge, invalidation, reset an
     fs.writeFileSync(file, page.replace("</body>", script + "</body>"));
     const run = spawnSync(chrome, [
       "--headless", "--no-first-run", "--disable-background-networking", "--disable-extensions",
-      "--user-data-dir=" + path.join(dir, "profile"), "--window-size=1366,768", "--dump-dom", pathToFileURL(file).href
+      "--user-data-dir=" + path.join(dir, "profile"), "--window-size=1366,768", "--virtual-time-budget=6000", "--dump-dom", pathToFileURL(file).href
     ], { encoding:"utf8", windowsHide:true, timeout:30000 });
     if (run.error) throw run.error;
     assert.equal(run.status, 0, run.stderr.slice(-500));
-    assert.match(run.stdout, /<body>BROWSER_PASS<\/body>/);
+    assert.match(run.stdout.match(/<body>([^<]+)/)?.[1] || "No result", /BROWSER_PASS/);
   } finally {
     fs.rmSync(dir, {recursive:true,force:true,maxRetries:4});
   }
