@@ -8,7 +8,7 @@ Checked 20 December 2026 UTC. [Official rules and scoring](https://codeolympics.
 - One project and discipline per team of 1–4. Everyone [registers](https://tally.so/r/5Xb5RQ) before submission. Minors require guardian email consent and prize handling. Entrants retain ownership. No license required.
 - Precision permits any language and libraries. No Sprint budget. Judges run one documented test command from a clean checkout, inspect the suite and try empty, malformed, enormous and ambiguous inputs. Name edge cases and limits. Document decisions, run instructions, discipline and AI use. At least one human must explain everything.
 - Before release, check for secrets, test a clone and verify public GitHub access signed out through at least 8 Jan 2027. Provide a separate account-free URL for a live demo, build or short video. No paid service needed.
-- One person submits team name, contact, member names, project, discipline, short description, both links and test command. Brief requests each registered email too. Have them ready privately, verify current fields (form shows one contact). Latest entry counts, reuse team name and contact. No registration verified, publication or submission performed.
+- One person submits team name, contact, member names, project, discipline, short description, both links and test command. Brief requests each registered email too. Have them ready privately, verify current fields (form shows one contact). Latest entry counts, reuse team name and contact. The owner confirmed successful registration during Mission 002. No publication or submission has been performed.
 - Several judges score functionality 30%, lane mastery 30%, code quality 20%, innovation 20%. Highest overall can also win lane gold.
 
 ## Why this project
@@ -34,7 +34,7 @@ Mission 001 delivers a freeze frame, two-second illustrative approach, witness s
 
 ### Next mission in order
 
-1. Have the participant defend the proof and the oracle. Try to falsify the published grammar, tie semantics, gap explanations and exported witnesses from a fresh checkout. Confirm registration privately.
+1. Have the participant defend the proof and the oracle. Try to falsify the published grammar, tie semantics, gap explanations and exported witnesses from a fresh checkout.
 2. Build a short, skippable opening around COVE's one-tick contradiction. Cut from two wheels on the line to the exact touching endpoints. Offer side-by-side replays with the same scale and a static equivalent. Keep all motion clearly illustrative.
 3. Test actual keyboard navigation, focus, screen readers, 200% zoom, touch and a second browser. Improve long-field navigation at 16 riders. Check the target laptop in normal use without repeating GPU benchmarks.
 4. Freeze the demo, prepare a small downloadable static build or captioned video and complete the release gates above only with publication authorization.
