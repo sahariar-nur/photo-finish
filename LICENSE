@@ -14,8 +14,6 @@ The materials are provided as is, without warranty. They are educational
 and are not intended for official race adjudication.
 
 Attribution
-The participant supplied the concept, title, tagline and direction. OpenAI
-Codex assisted with research and generated the implementation, vector artwork,
-tests and documentation. The recorded demonstration and screenshots show the
+The participant selected the concept after brainstorming with ChatGPT and directed the project’s development. ChatGPT assisted with ideation, strategy and development prompts. OpenAI Codex generated the mathematical analysis, implementation, artwork, tests and documentation. The recorded demonstration and screenshots show the
 application itself. See AI-USAGE.md for details. No event logos, third-party
 fonts, external image libraries or bundled software dependencies are included.

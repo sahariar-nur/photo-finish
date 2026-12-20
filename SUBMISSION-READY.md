@@ -13,8 +13,8 @@ Reviewed 20 December 2026. Owner target **21 December at 12:00 UTC**. Official d
 | Contact email | [Registered contact email] |
 | Team members | [Certificate names of all 1–4 members, including yourself] |
 | Discipline | B · Precision |
-| Public GitHub repository | [Verified public repository URL after authorization] |
-| Live link, build or short video | [Verified account-free live demo URL after authorization] |
+| Public GitHub repository | https://github.com/sahariar-nur/photo-finish |
+| Live link, build or short video | https://sahariar-nur.github.io/photo-finish/ |
 | Command that runs your tests | `node --test` |
 | Sprint line count | Leave blank |
 
@@ -24,7 +24,7 @@ Can a rider tie for first yet be unable to win alone? PHOTO FINISH turns uncerta
 
 **Anything the judges should know**
 
-Open “Can COVE win alone?” and allow a tie. Compare the replays, then run the oracle in Proof to check all 225 assignments. Try Missing second place and move COVE to tick 2. Open index.html offline or watch the 37-second guide in demo.html. Tests use Node.js and a local Chrome, Chromium or Edge for the browser test. I supplied the concept and direction. OpenAI Codex generated the mathematics, code, artwork, tests and documentation. No AI runs in the app.
+Open “Can COVE win alone?” and allow a tie. Compare the replays, then run the oracle in Proof to check all 225 assignments. Try Missing second place and move COVE to tick 2. Open index.html offline or watch the 37-second guide in demo.html. Tests use Node.js and a local Chrome, Chromium or Edge for the browser test. I selected the concept after brainstorming with ChatGPT and directed the project’s development. ChatGPT assisted with ideation, strategy and development prompts. OpenAI Codex generated the mathematical analysis, implementation, artwork, tests and documentation. No AI runs in the app.
 
 ## Supporting detail
 
@@ -34,11 +34,10 @@ Open “Can COVE win alone?” and allow a tie. Compare the replays, then run th
 
 **Video** · [Silent browser recording](media/photo-finish.webm), 37 seconds, 1366 × 768. The [six-step guide](demo.html) explains each scene. The recording shows the oracle. Try the proof round trip in the live app. The form accepts a single account-free demonstration link.
 
-## Publication checklist
+## Submission checklist
 
-- [ ] Obtain owner approval for the [evaluation license](LICENSE) and public release. Preserve the existing Git commits when publishing to an empty public GitHub repository. Keep recovery files local.
-- [ ] For free static hosting, follow [GitHub Pages branch setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Under Settings → Pages choose Deploy from a branch → main → /(root) → Save. The root contains index.html and .nojekyll. No build or secrets are needed.
-- [ ] Copy the actual repository URL and the live site URL shown by Pages into the form. In a signed-out private window check both, including the challenge, Proof, video seeking in demo.html and a JSON round trip. Keep the repository public through at least **8 January 2027** and the demo available for judging.
-- [ ] From a fresh clone run `node --test` with a supported local browser and confirm no skips. Review the README, attribution, history, absence of secrets and build window from 18 December 18:00 UTC to 21 December 18:00 UTC, 2026.
-- [ ] Owner reports registration complete. Confirm every member registered and read the rules. The brief requests each registered email. The form shows one contact email. For a team, supply any additional registered addresses privately to the organizers. If under 18, check the guardian requirement in the brief.
-- [ ] Rehearse the proof and code. Confirm all four form declarations personally. Submit only with owner authorization. One person submits for the team. Save confirmation privately. If correcting before the deadline, use the same team name and contact email. The latest entry counts.
+- [x] Owner confirmed receipt of the official solo registration email. Enter your registered email privately on the form and list yourself as the sole participant.
+- [x] The approved evaluation license, source, tests, documentation and media are public. GitHub Pages serves the demo without a login. Keep the repository public through at least **8 January 2027**.
+- [ ] Confirm from your work records that all project code was written between **18 December 18:00 UTC** and **21 December 18:00 UTC**, 2026.
+- [ ] Read the official brief and rehearse the code and mathematical proof. Personally confirm all four declarations. Obtain guardian consent by email if under 18.
+- [ ] Submit one Precision entry by **21 December 2026 at 18:00 UTC**. If you send a correction before the deadline, use the same team name and contact email. Judges use the latest entry.

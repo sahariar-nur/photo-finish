@@ -69,7 +69,7 @@ The finish camera is illustrative. Motion and spacing are invented and stretched
 
 ## AI and authorship
 
-The participant proposed the project, name, tagline and mission. OpenAI Codex produced the research, design, mathematical derivations, implementation, original SVG artwork, tests, verification work and documentation under that direction. No AI runs in the application. [AI disclosure](AI-USAGE.md) · [Competition research and decision record](MISSION.md)
+The participant selected the concept after brainstorming with ChatGPT and directed the project’s development. ChatGPT assisted with ideation, strategy and development prompts. OpenAI Codex generated the mathematical analysis, implementation, artwork, tests and documentation. No AI runs in the application. [AI disclosure](AI-USAGE.md) · [Competition research and decision record](MISSION.md)
 
 ## License
 

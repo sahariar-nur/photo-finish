@@ -6,7 +6,7 @@
 - **Show the hard case.** Open Missing second place. Two fixed rivals change from zero ahead to two ahead at the same instant. That skips second place even though first and third are both attainable.
 - **Explain the architecture.** The parser and exact solver run in engine.js. The UI displays timestamp vectors from that solver. The reference enumerator sorts actual assignments and counts ranks. The interface can ask it to recheck small races. Run `node --test` to reproduce the full suite.
 - **State the limits.** Every combination of inclusive integer windows is assumed feasible. Shared clock errors, fractional ticks, actual motion and probabilities are outside the model. The animation stretches time. Read the exact timestamps when two wheels are too close to distinguish.
-- **Explain authorship accurately.** You supplied the concept and directed the work. Codex wrote the implementation and tests. Before presenting, review the proof and source yourself. Do not claim independent human validation until you have done it.
+- **Explain authorship accurately.** You selected the concept after brainstorming with ChatGPT and directed the project’s development. ChatGPT assisted with ideation, strategy and development prompts. OpenAI Codex generated the mathematical analysis, implementation, artwork, tests and documentation. Before presenting, review the proof and source yourself. Do not claim independent human validation until you have done it.
 
 ## The question we can answer
 
