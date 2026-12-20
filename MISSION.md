@@ -43,7 +43,7 @@ Mission 001 delivers a freeze frame, two-second illustrative approach, witness s
 
 The owner confirmed registration. The implementation preserves the math and replaces the opening illustration with an original stadium scene. A linked two-panel viewer, selectable exact crossings, editable timing laboratory, order constructor, verifier and eight adversarial presets now work offline. A silent local video and screenshots are under media/. No optional sound was added. The opening stays fixed to the synthetic starter race. The panels respond to changes in evidence.
 
-The remaining priorities are owner review, screen reader and physical-device checks, a second browser and a final release rehearsal. Keep the public-access and submission gates above closed until explicitly authorized. The 12:00 UTC internal target on 21 December remains distinct from the 18:00 UTC official cutoff.
+At the end of Mission 002, the remaining priorities were owner review, screen reader and physical-device checks, a second browser and a final release rehearsal. The participant later confirmed physical Android testing. See [the verification record](VERIFICATION.md). Publication and submission still required separate owner authorization at that stage. The 12:00 UTC internal target on 21 December remains distinct from the 18:00 UTC official cutoff.
 
 ## Mission 003 · Local release candidate
 

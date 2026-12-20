@@ -1,3 +1,7 @@
+## Participant-reported physical Android testing
+
+Sahariar Islam Nur confirmed that he personally tested PHOTO FINISH on a physical Android device. The device model, operating system and browser versions, individual feature results and performance measurements are unspecified. This account is separate from the Codex browser automation and emulated viewport checks recorded below.
+
 # Mission 007 verification
 
 Run `node --test` from the repository root with Node.js and Chrome, Chromium or Edge available. The suite reports a skip if it cannot locate a browser.
@@ -5,7 +9,7 @@ Run `node --test` from the repository root with Node.js and Chrome, Chromium or 
 - The rank map checks each feasible time range against the set of observed ticks in exhaustive small races. Each unsupported place has an empty range. The missing-second example names the fixed rivals and keeps replay A in place while inspecting the contradiction.
 - The full-field tests use BigInt bounds for 99 races of 16 riders and a backward scheduling test for 60 tied orders. Two additional 16-rider fields stream all 131,072 assignments near zero and the upper limit, comparing the exact ticks for each place. The sorted-bound verifier shares the solver’s parser. It checks rank sets and rank witnesses, while the small-field enumerator also checks the submitted order and winner classifications.
 - The browser regression covers an unfinished interval edit during rank selection, a preset change during file import and verification of all 256 rider/rank pairs. The proof tests include 15 damaged variants of a measured race near the maximum timestamp.
-- Chrome and Edge were exercised through automation on Windows. Checks included keyboard activation, reduced motion and page width with long IDs at 320, 390, 768 and 1366 CSS pixels. Chrome also downloaded and restored the full-field proof. Mobile checks used browser emulation. Physical touch hardware, screen readers and other browser engines remain unverified.
+- Chrome and Edge were exercised through automation on Windows. Checks included keyboard activation, reduced motion and page width with long IDs at 320, 390, 768 and 1366 CSS pixels. Chrome also downloaded and restored the full-field proof. The automated checks used emulated mobile viewports and covered Chromium.
 
 [Previous laboratory](media/before-lab.png) · [Current laboratory](media/laboratory.png) · [Previous mobile view](media/before-mobile.png) · [Current mobile view](media/rank-mobile.png) · [Full-field verification](media/full-field.png)
 
@@ -17,7 +21,7 @@ Run `node --test` from the repository root with Node.js and Chrome, Chromium or 
 - Tested viewport widths 320, 390, 768 and 1366 including 16 long IDs near the upper time limit. No page-wide overflow was observed. The proof table has intentional horizontal scrolling. The browser test alternates invalid and valid edits and checks that rejected paste and slow file reads preserve newer state.
 - Calculated contrast against white for primary blue (6.72:1), secondary text (7.15:1) and error text (6.88:1). Adjusted input outlines from 1.67:1 to 3.58:1 against white. These are solid color checks, not a full accessibility audit.
 - The 33.4-second Mission 002 demo was reviewed at multiple timestamps. The replacement puts the one-tick failure first and shows the repair, synchronized freeze, skipped rank, evidence change and oracle comparison. It consists of 370 recorded browser frames encoded at 10 fps in a 1366×768 VP9 WebM. Verified the 37-second file played to completion in Chrome. The README includes a text equivalent.
-- No Firefox, Safari, physical phone, screen reader or hands-on input testing is claimed. Chrome and Edge share Chromium. The machine was used through automation. The reference oracle shares parsed windows and the AI-assisted development process with the solver.
+- The Mission 003 checks were limited to Chromium automation and excluded physical phones, screen readers and hands-on input. Chrome and Edge share Chromium. The machine was used through automation. The reference oracle shares parsed windows and the AI-assisted development process with the solver.
 
 ---
 
@@ -31,7 +35,7 @@ Run `node --test` from the repository root with Node.js and Chrome, Chromium or 
 - **Responsive review.** Checked 1366×768, 768×1024, 390×844 and 320×720 layouts. Also checked a 16-rider case with maximum-length IDs near the upper timing limit at 320, 390, 768 and 1366 widths. No page-wide horizontal overflow observed. The proof table scrolls within its own region.
 - **Artifacts.** preview.png and media/*.png are actual browser captures. media/photo-finish.webm is a silent scripted capture of the live local app in Chrome, encoded from browser frames with the locally available FFmpeg VP9 encoder. It played to completion in Chrome with 334 frames at 1366×768, 10 fps, 33.4 seconds. Capture cadence is independent of application frame rate.
 
-No physical device, assistive technology, alternate browser or human review is implied. Automated tests do not certify general accessibility, performance or correctness beyond the specified model.
+The Mission 002 checks used headless Chrome and excluded physical mobile testing, assistive technology and human code review. Automated tests do not certify general accessibility, performance or correctness beyond the specified model.
 
 ---
 
@@ -51,4 +55,4 @@ No physical device, assistive technology, alternate browser or human review is i
 | Hostile input | Reject empty, oversized, duplicate, missing, mixed syntax, reversed, negative, overflow, nondecimal, whitespace, extra fields and malformed claims according to the README grammar. Invalid claims are validated even after impossible prefixes. |
 | Browser | In an isolated temporary Chrome profile exercise the opening, tie-only winner, scrubber, order checks, invalidation, preset reset and missing rank interaction. No production test hook. |
 
-Additional local observations outside the automated suite include screenshots at 1366×768 and 375×812, a 320×720 stress case with 16 long IDs, playback progress and finish, reduced-motion playback suppression and a downloaded JSON file matching the Node serializer byte for byte. These are headless checks. No physical EliteBook, touch device, screen reader, cross-browser, GPU or performance certification. The oracle receives numeric boxes directly. Input syntax is tested separately. Exhaustive agreement on the small domain does not prove all larger inputs.
+Additional local observations outside the automated suite include screenshots at 1366×768 and 375×812, a 320×720 stress case with 16 long IDs, playback progress and finish, reduced-motion playback suppression and a downloaded JSON file matching the Node serializer byte for byte. These observations came from headless Chrome. The oracle receives numeric boxes directly. Input syntax is tested separately. Exhaustive agreement on the small domain does not prove all larger inputs.

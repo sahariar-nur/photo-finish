@@ -90,7 +90,7 @@ The finish camera is illustrative. Motion and spacing are invented and stretched
 
 ## AI and authorship
 
-The participant selected the concept after brainstorming with ChatGPT and directed the project’s development. ChatGPT assisted with ideation, strategy and development prompts. OpenAI Codex generated the mathematical analysis, implementation, artwork, tests and documentation. No AI runs in the application. [AI disclosure](AI-USAGE.md) · [Competition research and decision record](MISSION.md)
+Sahariar Islam Nur defined the project’s goals and requirements, chose and refined the concept, and led creative and development decisions. He reviewed outputs, requested improvements, approved the championship release and confirmed that he personally tested the application on a physical Android device. ChatGPT assisted with brainstorming, concept refinement, competition strategy and development planning. OpenAI Codex translated the participant’s requirements into the mathematical algorithms, implementation, visual design, automated tests and technical documentation. No AI model is used at runtime. [AI disclosure](AI-USAGE.md) · [Competition research and decision record](MISSION.md)
 
 ## License
 

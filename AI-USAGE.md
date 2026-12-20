@@ -1,6 +1,16 @@
 # AI disclosure
 
-The participant selected the concept after brainstorming with ChatGPT and directed the project’s development. ChatGPT assisted with ideation, strategy and development prompts. OpenAI Codex generated the mathematical analysis, implementation, artwork, tests and documentation.
+### Participant Contribution and AI Assistance
+
+PHOTO FINISH was developed under the vision, creative direction, requirements and decision-making of its participant, Sahariar Islam Nur.
+
+The participant defined the project's objectives, selected and refined the concept through collaborative brainstorming, directed feature development, reviewed the outputs, requested improvements, approved the final release, and personally tested the application on a physical Android device.
+
+ChatGPT was used as a collaborative assistant for brainstorming, conceptual refinement, competition strategy and development planning. OpenAI Codex was used as an AI-assisted engineering tool to translate the participant's requirements into working software, including mathematical algorithms, implementation, visual design, automated testing and technical documentation.
+
+The participant remained responsible for project direction, creative decisions and release approval throughout development.
+
+All AI assistance is disclosed transparently. No AI model is required or used during application runtime.
 
 OpenAI Codex performed the Mission 001 research, prior-art review, alternative comparison, model design, proof writing, validation rules, algorithms, JavaScript and HTML/CSS implementation, branding, hand-authored SVG geometry, browser testing, documentation and local Git operations. The preview is an actual screenshot of the page. No project source was imported from personal projects. No paid service or model is used at runtime.
 
