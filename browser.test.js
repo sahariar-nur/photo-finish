@@ -79,9 +79,32 @@ function exercise() {
     const visible = id => [...get(id).querySelectorAll("[data-time]")].map(el => Number(el.dataset.time));
     expectedExport.replays = { A:visible("track"), B:visible("other") };
     const reader = new FileReader();
-    reader.onload = () => {
-      const expected = JSON.stringify(expectedExport,null,2) + "\n";
-      document.body.textContent = reader.result === expected ? "BROWSER_PASS" : "BROWSER_FAIL export";
+    reader.onload = async () => {
+      try {
+        const expected = JSON.stringify(expectedExport,null,2) + "\n";
+        expect(reader.result === expected, "export");
+        async function upload(text) {
+          const transfer = new DataTransfer();
+          transfer.items.add(new File([text],"proof.json"));
+          get("file").files = transfer.files;
+          await get("file").onchange();
+        }
+        await upload(expected);
+        expect(get("notice").textContent.includes("restored"),"reimport");
+        expect(get("answer").textContent.startsWith("Possible."),"restored order");
+        expect(visible("track").join() === expectedExport.replays.A.join() &&
+          visible("other").join() === expectedExport.replays.B.join(), "restored vectors");
+        const evidence = get("data").value;
+        await upload(expected.replace('"rank": 1','"rank": 2'));
+        expect(get("notice").textContent.includes("failed") && get("data").value === evidence,"atomic failure");
+        const reading = upload(expected);
+        enter("data","LAST 500..500");
+        await reading;
+        expect(get("data").value === "LAST 500..500","edit supersedes read");
+        document.body.textContent = "BROWSER_PASS";
+      } catch (error) {
+        document.body.textContent = "BROWSER_FAIL " + error.message;
+      }
     };
 
     for (const [i,[,text,order]] of Race.cases.entries()) {

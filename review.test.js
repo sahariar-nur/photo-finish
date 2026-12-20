@@ -8,6 +8,10 @@ const Race = require("./race");
 test("agreement rejects missing or relabelled rows, false gaps and a tied solo witness", () => {
   for (const mutate of [
     r => r.results = [],
+    r => delete r.results[0].ranks,
+    r => delete r.results[0].gaps,
+    r => delete r.results[0].first,
+    r => delete r.results[0].solo,
     r => r.results[0].id = "Z",
     r => r.results[0].ranks[0].times = [0,0],
     r => r.results[0].gaps.push({from:1,to:1,tick:1}),
@@ -20,6 +24,11 @@ test("agreement rejects missing or relabelled rows, false gaps and a tied solo w
   const jumped = analyze("A 0..2\nB 1..1\nC 1..1");
   jumped.results[0].gaps[0].tick--;
   assert.equal(Race.verify(jumped,enumerate).matches,false);
+  for (const malformed of ["B=A","A,B","A=A","Z>A",null]) {
+    const blocked = analyze("A 0..0\nB 0..0","A>B");
+    blocked.challenge.claim = malformed;
+    assert.equal(Race.verify(blocked,enumerate).matches,false);
+  }
 });
 
 // An alternative decision procedure. Guess the exact subset strictly ahead.
@@ -107,4 +116,36 @@ test("closed endpoints, literal limits and separator ambiguity", () => {
   for (const s of ["A 0..1\u2028","A\u00a00..1","A 0…1","A 1 +/- −1","A 0..1\r","A 1 +/- 000"]) {
     assert.throws(()=>analyze(s),/Line 1/);
   }
+});
+
+test("five import/export cycles preserve both replay choices and checked orders", () => {
+  for (const [,text,claim] of Race.cases) {
+    for (const order of ["",claim]) {
+      const r = analyze(text,order);
+      const choices = Race.outcomes(r);
+      const a = r.challenge?.times ?? choices.at(-1).times;
+      const raw = Race.proof(text,order,a,choices[0].times);
+      let actual = raw;
+      for (let i=0;i<5;i++) {
+        const parsed = Race.restore(actual);
+        actual = Race.proof(parsed.text,parsed.order,...parsed.vectors);
+        assert.equal(actual,raw);
+      }
+    }
+  }
+  const widest = Array.from({length:16},(_,i)=>"LONGABCDEF"+(i+10)+" 0..999999999999999").join("\n");
+  const choices = Race.outcomes(analyze(widest));
+  const raw = Race.proof(widest,"",choices[0].times,choices.at(-1).times);
+  assert.ok(Buffer.byteLength(raw) <= Race.fileLimit);
+  assert.equal(Race.restore(raw).text,widest);
+});
+
+test("import rejects wrong models, altered outputs, ambiguous JSON and non-witness replays", () => {
+  const raw = Race.proof("A 0..1\nB 0..1","A=B",[0,0],[1,0]);
+  assert.doesNotThrow(()=>Race.restore(raw));
+  for (const bad of ["", "null","{}",raw.slice(0,-4)," ".repeat(Race.fileLimit+1),
+    raw.replace("photo-finish/1","other"),raw.replace("possible","impossible"),
+    raw.replace('"lo": 0','"lo": -0'),raw.replace('"lo": 0','"lo": 1, "lo": 0'),
+    raw.replace('"hi": 1','"hi": 1.00000000000000001'),
+    Race.proof("A 0..1\nB 0..1","A=B",[2,2],[1,0])]) assert.throws(()=>Race.restore(bad));
 });

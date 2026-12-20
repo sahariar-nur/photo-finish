@@ -265,14 +265,51 @@ $("verify").onclick = () => {
     (audit.matches ? "Agreement" : "Mismatch") + " · " + audit.total + " assignments · " + audit.orders + " distinct orders.";
 };
 $("save").onclick = $("download").onclick = () => {
-  const record = PhotoFinish.analyze($("data").value,checked);
-  record.replays = { A:selectedTimes, B:options[$("right").selectedIndex].times };
-  const blob = new Blob([JSON.stringify(record,null,2) + "\n"], {type:"application/json"});
+  const text = Race.proof($("data").value,checked,selectedTimes,options[$("right").selectedIndex].times);
+  const blob = new Blob([text], {type:"application/json"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "photo-finish.json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href),1000);
+};
+// Ignore a slow file read if another edit or import has superseded it.
+let revision = 0;
+function supersede() {
+  revision++;
+  $("notice").textContent = "";
+}
+document.addEventListener("input",supersede,true);
+document.addEventListener("click",event => {
+  if (event.target.closest("button")) supersede();
+},true);
+$("load").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  $("file").value = "";
+  const request = ++revision;
+  try {
+    if (file.size > Race.fileLimit) throw Error("Proof exceeds 256 KiB.");
+    const raw = await file.text();
+    if (revision !== request) return;
+    const {text,order,vectors} = Race.restore(raw);
+    edit(text);
+    if (order) {
+      $("claim").value = order;
+      $("challenge").requestSubmit();
+    }
+    ["left","right"].forEach((id,i) => {
+      $(id).selectedIndex = options.findIndex(o => same(o.times,vectors[i]));
+    });
+    mountReplays();
+    $("notice").className = "accent";
+    $("notice").textContent = "Proof recomputed. Both replays restored.";
+  } catch (error) {
+    if (revision !== request) return;
+    $("notice").className = "bad";
+    $("notice").textContent = "Import failed. " + error.message;
+  }
 };
 $("left").onchange = $("right").onchange = mountReplays;
 for (const [name] of Race.cases) $("preset").add(new Option(name));

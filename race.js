@@ -64,11 +64,12 @@ const Race = (() => {
     const inside = times => Array.isArray(times) && times.length === boxes.length && boxes.every(([a,b],i) =>
       Number.isSafeInteger(times[i]) && a <= times[i] && times[i] <= b);
     const rank = (times,i) => times.filter(t => t < times[i]).length + 1;
-    const ok = report.results.length === outcomes.length && outcomes.every((o,i) => {
+    const ok = Array.isArray(report.results) && report.results.length === outcomes.length && outcomes.every((o,i) => {
       const r = report.results[i];
       const ranks = [...o.ranks].sort((a,b) => a-b);
-      if (!r || r.id !== report.riders[i].id || status(o.wins) !== r.first.status ||
-          status(o.solos) !== r.solo.status || ranks[0] !== r.best ||
+      if (!r || r.id !== report.riders[i].id || status(o.wins) !== r.first?.status ||
+          status(o.solos) !== r.solo?.status || !Array.isArray(r.ranks) ||
+          !Array.isArray(r.gaps) || ranks[0] !== r.best ||
           ranks.at(-1) !== r.worst || ranks.length !== r.ranks.length) return false;
       let gaps = 0;
       for (const [k,expected] of ranks.entries()) {
@@ -76,7 +77,7 @@ const Race = (() => {
         if (!w || w.rank !== expected || !inside(w.times) || rank(w.times,i) !== expected) return false;
         // A tied first doesn't demonstrate sole first when a solo win is feasible.
         if (expected === 1 && o.solos && w.times.some((t,j) => i !== j && t === w.times[i])) return false;
-        if (expected > ranks[k-1] + 1) {
+        if (k > 0 && expected > ranks[k-1] + 1) {
           const gap = r.gaps[gaps++];
           if (!gap || gap.from !== ranks[k-1]+1 || gap.to !== expected-1 ||
               !Number.isSafeInteger(gap.tick) || gap.tick <= boxes[i][0] || gap.tick > boxes[i][1] ||
@@ -89,8 +90,12 @@ const Race = (() => {
     if (report.challenge) {
       const {claim,possible,times} = report.challenge;
       const letters = report.riders.map((_,i) => String.fromCharCode(65+i));
-      const normalized = claim.replace(/[A-Z][A-Z0-9_]*/g, id => letters[report.riders.findIndex(r => r.id === id)]);
-      orderOK = normalized.split(/[>=]/).sort().join() === letters.join() &&
+      const groups = typeof claim === "string" ? claim.split(">").map(group =>
+        group.split("=").map(id => letters[report.riders.findIndex(r => r.id === id)])) : [];
+      const tokens = groups.flat().sort();
+      const normalized = groups.map(group => group.join("=")).join(">");
+      orderOK = tokens.length === letters.length && tokens.every((id,i) => id === letters[i]) &&
+        groups.every(group => group.every((id,i) => i === 0 || id > group[i-1])) &&
         orders.has(normalized) === possible;
       if (possible && inside(times)) {
         const groups = [...new Set(times)].sort((a,b) => a-b)
@@ -100,6 +105,45 @@ const Race = (() => {
     }
     return {supported:true, total, orders:orders.size, matches:ok && orderOK};
   }
-  return {cases, outcomes, asText, timeline, front, verify};
+  const fileLimit = 256 * 1024;
+  function proof(text, order, A, B) {
+    const result = solver.analyze(text,order);
+    result.replays = {A,B};
+    return JSON.stringify(result,null,2) + "\n";
+  }
+
+  // Only accept a canonical browser export. Rebuilding from the inputs catches
+  // stale results, duplicate object keys and numbers rounded during JSON parsing.
+  function restore(raw) {
+    if (typeof raw !== "string" || raw.length > fileLimit) throw Error("Proof exceeds 256 KiB.");
+    let file;
+    try { file = JSON.parse(raw); }
+    catch { throw Error("Invalid JSON. Choose an exported Photo Finish proof."); }
+    if (file?.model !== "photo-finish/1" || !Array.isArray(file.riders) ||
+        !file.riders.length || file.riders.length > 16 ||
+        file.riders.some(r => typeof r?.id !== "string" ||
+          !Number.isSafeInteger(r.lo) || !Number.isSafeInteger(r.hi) ||
+          (r.measured !== undefined && (!Number.isSafeInteger(r.measured) || !Number.isSafeInteger(r.radius))))) {
+      throw Error("Invalid model or rider records.");
+    }
+    const text = asText(file.riders);
+    const order = file.challenge === null ? "" : file.challenge?.claim;
+    if (typeof order !== "string") throw Error("Invalid order record.");
+    const report = solver.analyze(text,order);
+    const candidates = outcomes(report).map(o=>o.times);
+    if (report.challenge?.possible) candidates.push(report.challenge.times);
+    const vectors = ["A","B"].map(key => {
+      const values = file.replays?.[key];
+      const match = Array.isArray(values) && candidates.find(times =>
+        times.length === values.length && times.every((t,i) => t === values[i]));
+      if (!match) throw Error("Replay " + key + " is missing or cannot be reproduced.");
+      return match;
+    });
+    if (proof(text,order,...vectors) !== raw.replace(/\r\n/g,"\n")) {
+      throw Error("Proof differs from the recomputed export. Use the original JSON without edits.");
+    }
+    return {text,order,vectors};
+  }
+  return {cases, outcomes, asText, timeline, front, verify, fileLimit, proof, restore};
 })();
 if (typeof module !== "undefined") module.exports = Race;

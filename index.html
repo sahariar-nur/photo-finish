@@ -167,9 +167,11 @@
     </section>
     <section id="inspect">
       <div class="heading"><div><div class="eyebrow">04 / EXACT INTEGER MODEL</div><h2>Proof inspector.</h2></div>
-        <button id="download">Export JSON ↓</button>
+        <div class="tools"><input id="file" type="file" accept=".json,application/json" hidden>
+          <button id="load">Import proof ↑</button><button id="download">Export JSON ↓</button></div>
       </div>
       <p class="lead">Independent inclusive windows on a common clock. Rank is one plus the number strictly earlier. Two tied leaders give 1, 1, 3. A possible result may fail in another assignment. A guarantee holds in every assignment.</p>
+      <p id="notice" role="status"></p>
       <article id="matrix" tabindex="0" aria-label="Scrollable proof table"></article>
       <div class="verify">
         <div><h3>Independent enumeration</h3>
