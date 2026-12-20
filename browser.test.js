@@ -184,7 +184,7 @@ test("offline browser · timeline, tie, scrub, challenge, invalidation, reset an
 }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "finish-test-"));
   try {
-    for (const file of ["engine.js", "oracle.js", "race.js", "replay.js", "app.js", "style.css", "stadium.svg"]) {
+    for (const file of ["engine.js", "oracle.js", "race.js", "replay.js", "app.js", "style.css", "stadium.svg", "mark.svg"]) {
       fs.copyFileSync(path.join(__dirname, file), path.join(dir, file));
     }
     const page = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
