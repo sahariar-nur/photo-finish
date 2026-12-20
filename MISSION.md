@@ -44,3 +44,7 @@ Mission 001 delivers a freeze frame, two-second illustrative approach, witness s
 The owner confirmed registration. The implementation preserves the math and replaces the opening illustration with an original stadium scene. A linked two-panel viewer, selectable exact crossings, editable timing laboratory, order constructor, verifier and eight adversarial presets now work offline. A silent local video and screenshots are under media/. No optional sound was added. The opening stays fixed to the synthetic starter race. The panels respond to changes in evidence.
 
 The remaining priorities are owner review, screen reader and physical-device checks, a second browser and a final release rehearsal. Keep the public-access and submission gates above closed until explicitly authorized. The 12:00 UTC internal target on 21 December remains distinct from the 18:00 UTC official cutoff.
+
+## Mission 003 · Local release candidate
+
+The competition page, brief and submission form linked above were rechecked on 20 December 2026 UTC. The build window, 30/30/20/20 rubric, one-command suite, public repository through at least 8 January, explanation requirement, account-free demo and latest-entry deadline still apply. Owner registration is confirmed by the owner. See [the review and release checklist](REVIEW.md) for the remaining distinction between a local candidate and a submitted entry.

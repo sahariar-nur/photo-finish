@@ -11,3 +11,9 @@ Codex also wrote the separate exhaustive oracle, generators and browser test and
 The participant set the creative direction and confirmed registration. Codex (GPT-6.3 Astra) authored the new stadium and cyclist SVGs, motion and responsive layout, synchronized comparison, evidence controls, challenge builder, proof inspector, browser oracle adapter, tests and updated guides. It retained the Mission 001 production solver and engine test file unchanged. The example windows were narrowed to enable live exhaustive enumeration while keeping the touching-endpoint problem.
 
 Codex ran browser automation locally, inspected screenshots, recorded browser frames and used an existing FFmpeg installation for the silent WebM. This tool is not an application dependency. No stock imagery, copied event graphics, model calls at runtime, new packages or external publishing were used. Owner confirmation of registration does not constitute human review of this code.
+
+## Mission 003
+
+Codex reviewed the mathematics and submission requirements, added independent BigInt tests, strengthened the browser verifier, implemented proof reimport, adjusted controls and onboarding, and recorded a new walkthrough and screenshots. A fresh-context Codex reviewer challenged the math, verifier and state transitions. It identified weaknesses in agreement checks and edit handling. The main session reproduced issues locally and added regressions. No external model service or paid tools were used for an additional opinion. This is AI-assisted review, not independent human certification.
+
+The model available for the release review was GPT-6.3 Astra. The requested GPT-6.2 was not used. No claim is made that a separate reasoning setting was enforced.

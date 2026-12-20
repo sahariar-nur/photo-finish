@@ -18,17 +18,31 @@ The browser smoke test needs a local Chrome, Chromium or Edge executable. It loo
 
 ![Illustrative finish in Chrome at 1366 by 768](preview.png)
 
-[Watch the 33-second browser demo](media/photo-finish.webm) · [Compare replays](media/replays.png) · [Inspect the contradiction](media/contradiction.png) · [See a valid order](media/challenge.png) · [Try the lab](media/laboratory.png) · [Check the proof](media/proof.png) · [Mobile view](media/mobile.png)
+[Watch the 37-second browser demo](media/photo-finish.webm) · [Compare replays](media/replays.png) · [Inspect the contradiction](media/contradiction.png) · [See a valid order](media/challenge.png) · [Try the lab](media/laboratory.png) · [Check the proof](media/proof.png) · [Mobile view](media/mobile.png)
 
 ## The one-microsecond challenge
 
-1. Select **Compare finishes**. The opening is always the synthetic Close call race. Both editable panels use the same evidence. AERO wins alone in A. In B, click COVE’s **9912002 µs** to freeze both panels. Two front wheels reach the line together in B.
-2. Select **Give COVE a solo win?**. COVE cannot finish before 9912002. Strictly beating AERO would require AERO to finish at 9912003 or later. That is one tick outside AERO’s window. Change the order to `AERO=COVE>BOLT>DUSK` and check it. Use **Replay this order** to see the exact witness.
-3. In **Proof**, run the oracle. The opening evidence has 5 × 5 × 3 × 3 = 225 timestamp assignments. Check the interval, rank set, possible first, solo first and both complete witnesses in each row. The table scrolls horizontally on narrow screens.
+1. Select **Can COVE win alone?** on the opening screen. COVE cannot finish before 9912002 µs. If COVE beat AERO, AERO would need at least 9912003 µs. Its window ends one tick earlier.
+2. Choose **Allow a tie instead**. Both leaders can finish at 9912002. Select **Replay this order** and compare it with a solo win by AERO. Click any timestamp to freeze both panels at the same instant. Try constructing a different full order in **Challenge**.
+3. In **Proof**, run the oracle. The starter evidence has 5 × 5 × 3 × 3 = 225 assignments and eight distinct orders. The verifier compares every rank set, both kinds of winner, the rank witnesses, skipped rank boundaries and the checked claim. The table scrolls horizontally on narrow screens.
 4. In **Evidence**, try **Missing second place**. AERO can finish ahead of two fixed riders, tie them or finish behind both. Select rank 3. Try changing COVE to `COVE 2..2` and watch rank 2 appear.
 5. Select any rider to inspect its best rank, then choose any attainable rank for replay A. Edit the raw text, apply exact endpoint changes, add a rider with the selected interval or remove the selection. Applying bounds changes the input to a direct interval. Invalid raw evidence hides results and disables export. Invalid drafts leave the prior evidence in force and show an error.
 
 Use Tab, Enter or Space on buttons, arrow keys on the scrubbers and native selectors, and the navigation links to skip directly to any scene. Forward and backward playback share a pause control. Reduced motion suppresses autoplay, play controls and smooth scrolling. All timestamp controls, sliders and numerical answers remain available. The eight cases are editable. Re-select a case to reset the evidence.
+
+## Repeat a result offline
+
+Use **Export proof** and then **Proof → Import proof** to restore a browser download, including the two selected timestamp vectors and the last checked claim. The application recomputes the report before replacing the evidence. A mismatch leaves the current race in place. Use the original UTF-8 browser export, up to 256 KiB. The exact serialization is required, with LF or CRLF line endings. Hand-edited or reformatted JSON and the smaller Node-only report are unsupported. This checks consistency. It cannot authenticate who produced the data or establish that the measurements were accurate.
+
+## Demo transcript
+
+| Time | What to check |
+|---|---|
+| 0–5 s | The four cyclists approach the line. Only a finish time is known in this illustrative witness. |
+| 5–14 s | COVE winning alone fails by one tick. Sharing first with AERO satisfies both windows. |
+| 14–23 s | The replay compares a tie with an outright win using the same evidence. |
+| 23–31 s | AERO can place first or third. Move one fixed rival from tick 1 to 2 and second becomes possible. |
+| 31–37 s | Return to the opening evidence and compare the answer against all 225 assignments. |
 
 ## Input contract
 

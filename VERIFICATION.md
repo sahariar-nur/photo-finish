@@ -1,3 +1,15 @@
+# Mission 003 verification
+
+20 December 2026 UTC. The local integrated run on Node 26.13.1 reported **26 passed, 0 failed, 0 skipped**. Run `node --test` at the repository root. See [release review](REVIEW.md) for the two independent mathematical checks, limits, regressions and outstanding gates. Earlier sections describe earlier versions.
+
+- Headless Chrome 159.0.8154.108 and Edge 159.0.4402.72 ran on the available Windows HP EliteBook 840 G2. Both passed the browser test. Direct browser checks exercised Tab, Enter, Space, ArrowLeft, reduced motion at reload, pause, reverse and a real disk download followed by file reimport and serialization comparison. No app console errors or uncaught exceptions were observed in those runs.
+- Tested viewport widths 320, 390, 768 and 1366 including 16 long IDs near the upper time limit. No page-wide overflow was observed. The proof table has intentional horizontal scrolling. The browser test alternates invalid and valid edits and checks that rejected paste and slow file reads preserve newer state.
+- Calculated contrast against white for primary blue (6.72:1), secondary text (7.15:1) and error text (6.88:1). Adjusted input outlines from 1.67:1 to 3.58:1 against white. These are solid color checks, not a full accessibility audit.
+- The 33.4-second Mission 002 demo was reviewed at multiple timestamps. The replacement puts the one-tick failure first and shows the repair, synchronized freeze, skipped rank, evidence change and oracle comparison. It consists of 370 recorded browser frames encoded at 10 fps in a 1366×768 VP9 WebM. Verified the 37-second file played to completion in Chrome. The README includes a text equivalent.
+- No Firefox, Safari, physical phone, screen reader or hands-on input testing is claimed. Chrome and Edge share Chromium. The machine was used through automation. The reference oracle shares parsed windows and the AI-assisted development process with the solver.
+
+---
+
 # Mission 002 verification
 
 20 December 2026 UTC · local Windows · Node 26.13.1 · headless Chrome · no install or server. Run `node --test` from the root. Integrated suite result was **20 passed, 0 failed, 0 skipped**. engine.js and engine.test.js are unchanged from 27a4bb4. The oracle gained a conditional Node export so the same enumeration runs in the browser.
