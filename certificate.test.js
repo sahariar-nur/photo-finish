@@ -151,3 +151,31 @@ test("rank verification rejects wrong places, incomplete profiles and invalid wi
     assert.equal(RankCheck.verify(copy), false, damage.toString());
   }
 });
+
+test("16 riders with two ticks each agree with all 131072 assignments across both boundaries", () => {
+  // Stream the assignments. Only the observed (rank, tick) pairs need storage.
+  for (const base of [0n, top - 4n]) {
+    const boxes = ids.map((_, i) => {
+      const start = base + BigInt(i % 4);
+      return [start, start + 1n];
+    });
+    const seen = ids.map(() => new Set());
+    for (let mask = 0; mask < 2 ** ids.length; mask++) {
+      const times = boxes.map((pair, i) => pair[(mask >> i) & 1]);
+      const sorted = times.slice().sort(cmp);
+      times.forEach((tick, i) => seen[i].add((sorted.indexOf(tick) + 1) + "/" + tick));
+    }
+
+    const report = analyze(input(boxes));
+    assert.ok(RankCheck.verify(report));
+    boxes.forEach(([lo, hi], i) => {
+      const predicted = new Set();
+      for (const {rank, earliest, latest} of RankCheck.windows(report.riders, i)) {
+        if (earliest > latest) continue;
+        assert.ok(lo <= BigInt(earliest) && BigInt(latest) <= hi);
+        for (let tick = earliest; tick <= latest; tick++) predicted.add(rank + "/" + tick);
+      }
+      assert.deepEqual(predicted, seen[i]);
+    });
+  }
+});
