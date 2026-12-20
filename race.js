@@ -86,7 +86,8 @@ const Race = (() => {
       }
       return r.gaps.length === gaps;
     });
-    let orderOK = true;
+    // Only null denotes an unchecked order in a solver report.
+    let orderOK = report.challenge === null;
     if (report.challenge) {
       const {claim,possible,times} = report.challenge;
       const letters = report.riders.map((_,i) => String.fromCharCode(65+i));
