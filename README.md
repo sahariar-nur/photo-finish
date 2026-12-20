@@ -4,9 +4,11 @@
 
 Can a rider share first place yet have no chance of winning alone? Can someone finish first or third but never second? Give each rider a bounded time window and inspect the exact finishes that settle both questions.
 
+**Start here** · [37-second video](media/photo-finish.webm) · [One-microsecond challenge](#the-one-microsecond-challenge) · [Mathematical specification](EXPLAIN-TO-OWNER.md) · [বাংলা মহড়া](OWNER-BN.md)
+
 ## Run offline
 
-Open [index.html](index.html) directly in a modern browser. On Windows, run `Start-Process .\index.html` from PowerShell in this directory. No server, install, network, API key or build step. The examples are fictional.
+Clone the repository or download and extract the ZIP. Open [index.html](index.html) directly in a modern browser. On Windows, run `Start-Process .\index.html` from PowerShell in this directory. No server, install, network, API key or build step. The examples are fictional. Open [demo.html](demo.html) locally for a silent walkthrough with six selectable moments and a text explanation of each.
 
 **Run all tests** from the repository root with Node.js (tested on 26.13.1).
 
@@ -18,7 +20,7 @@ The browser smoke test needs a local Chrome, Chromium or Edge executable. It loo
 
 ![Illustrative finish in Chrome at 1366 by 768](preview.png)
 
-[Watch the 37-second browser demo](media/photo-finish.webm) · [Compare replays](media/replays.png) · [Inspect the contradiction](media/contradiction.png) · [See a valid order](media/challenge.png) · [Try the lab](media/laboratory.png) · [Check the proof](media/proof.png) · [Mobile view](media/mobile.png)
+[Compare replays](media/replays.png) · [Inspect the contradiction](media/contradiction.png) · [See a valid order](media/challenge.png) · [Try the lab](media/laboratory.png) · [Check the proof](media/proof.png) · [Mobile view](media/mobile.png)
 
 ## The one-microsecond challenge
 
@@ -67,4 +69,8 @@ The finish camera is illustrative. Motion and spacing are invented and stretched
 
 ## AI and authorship
 
-The participant proposed the project, name, tagline and mission. Codex (GPT-6.3 Astra) produced the research, design, mathematical derivations, implementation, original SVG artwork, tests, verification work and documentation under that direction. No AI runs in the application. [AI disclosure](AI-USAGE.md) · [Competition research and decision record](MISSION.md)
+The participant proposed the project, name, tagline and mission. OpenAI Codex produced the research, design, mathematical derivations, implementation, original SVG artwork, tests, verification work and documentation under that direction. No AI runs in the application. [AI disclosure](AI-USAGE.md) · [Competition research and decision record](MISSION.md)
+
+## License
+
+The [evaluation license](LICENSE) permits personal study, judging, demonstration and local changes for testing. See the license for restrictions on redistribution and commercial use.
