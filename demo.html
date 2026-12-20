@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Photo Finish · The one-microsecond challenge</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main { width:min(92%,1180px); margin:clamp(22px,4vw,54px) auto }
+    h1 { font:700 clamp(30px,4vw,50px)/1.1 Arial,sans-serif; transform:none; letter-spacing:-.05em; margin:0 0 12px; -webkit-text-stroke:0 }
+    .screen { display:grid; grid-template-columns: minmax(0,2.4fr) minmax(280px,1fr); gap:22px; margin:24px 0 }
+    video { width:100%; border-radius:12px; border:1px solid var(--line); background:white; aspect-ratio:1366/768 }
+    ol { list-style:none; margin:0; padding:0; display:grid; gap:6px }
+    li button { width:100%; display:grid; grid-template-columns:46px 1fr; text-align:left; align-items:start; padding:10px; font-weight:400 }
+    li button[aria-current=true] { background:#edf3ff; border-color:var(--blue) }
+    time { font:bold 14px/1.5 var(--mono); color:#123cbd }
+    .hint { color:var(--muted); font-size:14px; margin-top:10px }
+    @media(max-width:880px){ .screen { grid-template-columns:1fr } header { height:auto; padding-block:12px } }
+  </style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./index.html"><i></i>PHOTO FINISH</a>
+  <a href="./index.html#lab">Evidence lab ↗</a>
+</header>
+<main>
+  <div class="eyebrow">PRECISION / 37-SECOND DEMO</div>
+  <h1>Can COVE win alone?</h1>
+  <p>Four riders. Each clock reading has a margin of error. Which finishes fit all four readings?</p>
+  <div class="screen">
+    <div>
+      <video controls playsinline preload="metadata" poster="preview.png" aria-label="Silent Photo Finish walkthrough" aria-describedby="help">
+        <source src="media/photo-finish.webm" type="video/webm">
+      </video>
+      <p class="hint" id="help">Silent browser recording with illustrative motion. Select a step to pause at that point. <a href="media/photo-finish.webm">Open video file</a></p>
+    </div>
+    <ol aria-label="Timed text guide">
+      <li><button data-at="0"><time>00:00</time><span>The finish camera illustrates one outcome. Only the timing windows constrain the result.</span></button></li>
+      <li><button data-at="7"><time>00:07</time><span>COVE needs at least 9,912,002 µs. For COVE to win alone, AERO would have to finish one tick past its limit.</span></button></li>
+      <li><button data-at="11"><time>00:11</time><span>Allow a tie. Both riders can finish at 9,912,002 µs. The other two finish later.</span></button></li>
+      <li><button data-at="20"><time>00:20</time><span>Compare that tie with AERO winning alone. The input windows stay the same.</span></button></li>
+      <li><button data-at="27"><time>00:27</time><span>Two rivals fixed at tick 1 make second place impossible. Moving one to tick 2 opens up second place.</span></button></li>
+      <li><button data-at="35"><time>00:35</time><span>The oracle checks all 225 assignments. In the live app, export the proof and reimport it to reproduce both replays.</span></button></li>
+    </ol>
+  </div>
+  <a class="primary" href="./index.html">Try the challenge ↗</a>
+  <a href="./index.html#inspect" style="margin-left:12px">Inspect the proof</a>
+</main>
+<script>
+  const video = document.querySelector("video");
+  const steps = [...document.querySelectorAll("[data-at]")];
+  function highlight() {
+    const active = steps.filter(step => Number(step.dataset.at) <= video.currentTime).pop();
+    for (const step of steps) step.setAttribute("aria-current",String(step === active));
+  }
+  for (const step of steps) step.onclick = () => {
+    video.pause();
+    video.currentTime = Number(step.dataset.at);
+    highlight();
+  };
+  video.addEventListener("timeupdate",highlight);
+  highlight();
+</script>
+</body>
+</html>
