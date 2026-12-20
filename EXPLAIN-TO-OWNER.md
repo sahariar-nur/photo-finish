@@ -41,6 +41,18 @@ For a fixed legal time t of rider i, count only other riders.
 
 Both counts are nondecreasing. Best is 1 + F(Lᵢ) and worst is 1 + P(Uᵢ). **Intermediate ranks can be missing.** Both counts are constant between changes at Lⱼ+1 and Uⱼ+1 on the integer grid. Visit Lᵢ and each such change in the window. Keep the first witness for each rank. If the new minimum exceeds the previous maximum by more than one, all skipped ranks are impossible by monotonicity. With A at 0..2 and B and C fixed at 1, A has no one ahead through tick 1 and two ahead from tick 2. No tick gives second.
 
+### Solving for time at a fixed rank
+
+The lab also asks which ticks allow a particular place. For rank k + 1, sort the other riders’ lower endpoints into L and their upper endpoints into U, independently. Use one-based indices.
+
+- To have at least k eligible rivals, the focus time t must be greater than L[k]. On the integer grid the lower bound is L[k] + 1. Omit it for k = 0.
+- To have at most k forced rivals, t must be at most U[k + 1]. Omit it when every rival is ahead.
+- Intersect both constraints with the focus rider’s own window. An empty intersection rules out the place. Every tick in a nonempty intersection works because all forced rivals are eligible and we can move just enough optional rivals ahead.
+
+For example, two rivals fixed at 1 require t ≥ 2 and t ≤ 1 for second. Both must switch sides together. More generally, at a jump from tick t to t + 1 the newly forced count beyond the previous eligible count comes from rivals fixed at t, less any flexible rivals whose windows span both ticks. That is why the map can name a tied block at a gap.
+
+**Check ranks** in Proof recomputes these intervals in rank-check.js, compares each set with the event sweep and checks the time vector for each reported rank by sorting it and finding the rider’s first equal position. It works for 16 riders. It shares the parsed input and checks individual ranks. **Run oracle** additionally checks winner classifications and the checked finish order on small fields. Neither procedure establishes the accuracy of the input measurements.
+
 ### A whole finish order
 
 Read > as finishes before. Each = group needs a single common time. Start the previous time at −1. For each group choose the larger of the group's greatest lower endpoint and the previous time plus one. Reject if the result exceeds any group member's upper endpoint.

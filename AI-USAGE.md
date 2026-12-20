@@ -19,3 +19,7 @@ Codex reviewed the mathematics and submission requirements, added independent Bi
 ## Mission 004
 
 OpenAI Codex compared the release to the official brief and form, reviewed the browser recording, reproduced a duplicated finishing order in the live comparison and added a regression test and fix. Codex also prepared the timed guide, tab icon, updated proof screenshot, static hosting files, evaluation license draft, submission text, Bangla rehearsal guide and local release checks. The mathematical solver and reference oracle were retained. The participant must confirm their own understanding, rights and submission declarations. No human technical sign-off is implied.
+
+## Mission 007
+
+Under the participant's direction, OpenAI Codex reviewed the code, implemented the interactive rank map and the sorted-bound verifier, tested full-size and malformed inputs, captured the browser comparisons, and updated the documentation. Separate Codex agents reviewed mathematics, code quality, interface design, adversarial cases and documentation. The tests and review are AI-assisted and share the project's input assumptions. The participant is responsible for understanding and explaining the code.

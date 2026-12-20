@@ -472,6 +472,15 @@ $("tickDemo").onclick = () => {
   $("quick").click();
   $("tryTie").focus({preventScroll:true});
 };
+$("fieldDemo").onclick = () => {
+  // Each rider can take any of 10^15 ticks. Enumeration is infeasible.
+  const field = Array.from({length:16}, (_, i) =>
+    "R" + String(i + 1).padStart(2, "0") + " 0..999999999999999");
+  edit(field.join("\n"));
+  $("checkRanks").click();
+  $("checkRanks").focus({preventScroll:true});
+  $("rankAudit").scrollIntoView({block:"center"});
+};
 loadExample(0);
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", () => {
   if (a.hash !== "#opening") opening.finish();

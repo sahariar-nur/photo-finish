@@ -1,3 +1,14 @@
+# Mission 007 verification
+
+Run `node --test` from the repository root with Node.js and Chrome, Chromium or Edge available. The suite reports a skip if it cannot locate a browser.
+
+- The rank map checks each feasible time range against the set of observed ticks in exhaustive small races. Each unsupported place has an empty range. The missing-second example names the fixed rivals and keeps replay A in place while inspecting the contradiction.
+- The full-field tests use BigInt bounds for 99 races of 16 riders and a backward scheduling test for 60 tied orders. The sorted-bound verifier shares the solver’s parser. It checks rank sets and rank witnesses, while the small-field enumerator also checks the submitted order and winner classifications.
+- The browser regression covers an unfinished interval edit during rank selection, a preset change during file import and verification of all 256 rider/rank pairs. The proof tests include 15 damaged variants of a measured race near the maximum timestamp.
+- Chrome and Edge were exercised through automation on Windows. Checks included keyboard activation, reduced motion and page width with long IDs at 320, 390, 768 and 1366 CSS pixels. Chrome also downloaded and restored the full-field proof. Mobile checks used browser emulation. Physical touch hardware, screen readers and other browser engines remain unverified.
+
+[Previous laboratory](media/before-lab.png) · [Current laboratory](media/laboratory.png) · [Previous mobile view](media/before-mobile.png) · [Current mobile view](media/rank-mobile.png) · [Full-field verification](media/full-field.png)
+
 # Mission 003 verification
 
 20 December 2026 UTC. The local integrated run on Node 26.13.1 reported **26 passed, 0 failed, 0 skipped**. Run `node --test` at the repository root. See [release review](REVIEW.md) for the two independent mathematical checks, limits, regressions and outstanding gates. Earlier sections describe earlier versions.

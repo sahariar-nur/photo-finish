@@ -23,9 +23,8 @@ function exercise() {
     get(id).dispatchEvent(new Event("input"));
   }
   try {
-    const large = Array.from({length:16}, (_, i) => "R" + i + " 0..999999999999999").join("\n");
-    enter("data", large);
-    get("checkRanks").click();
+    get("fieldDemo").click();
+    expect(get("rows").children.length === 16 && document.activeElement === get("checkRanks"), "full field shortcut");
     expect(get("rankAudit").textContent.includes("256 witnesses verified"), "all riders attain all ranks");
     get("verify").click();
     expect(get("audit").textContent.includes("Outside"), "enumeration stays bounded");
