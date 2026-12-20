@@ -1,198 +1,275 @@
 "use strict";
-const $ = id => document.getElementById(id);
-const samples = [
-  "AERO 9912000 +/- 2000\nBOLT 9913000 +/- 2000\nCOVE 9915000 +/- 1000\nDUSK 9919000 +/- 1000",
-  "AERO 0..2\nBOLT 1..1\nCOVE 1..1",
-  "AERO 100 +/- 0\nBOLT 100 +/- 0\nCOVE 101..102",
-  "AERO 100..102\nBOLT 103..105\nCOVE 104..108\nDUSK 107..110"
-];
-const colors = ["#214afa", "#cf3f13", "#007d71", "#7247b8"];
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let report, times, frame, activeClaim = "", showingClaim = false;
 
-function node(tag, content, parent) {
-  const child = document.createElement(tag);
-  child.textContent = content;
-  parent.append(child);
-  return child;
+const opening = intro();
+const replay = comparison();
+let report, selected, options, checked = "", selectedTimes;
+const rankAt = (times,i) => 1 + times.filter(t => t < times[i]).length;
+const same = (a,b) => a.join() === b.join();
+
+function mountReplays() {
+  const a = options[$("left").selectedIndex], b = options[$("right").selectedIndex];
+  replay.mount(report,a.times,b.times);
+  selectedTimes = a.times;
+  const n = report.results.filter(r => r.best === 1).length;
+  const tieOnly = report.results.find(r => r.best === 1 && r.solo.status === "impossible");
+  const message = tieOnly ? tieOnly.id + " can share first but cannot win alone." :
+    n === 1 ? "One rider must finish first." : n + " riders can finish first, including ties.";
+  $("question").textContent = message + (same(a.times,b.times) ?
+    " Both panels show the same witness." : " Compare two valid finishes from the same evidence.");
+  paintProfile();
+  matrix();
 }
 
-function stop() {
-  cancelAnimationFrame(frame);
-  frame = null;
-  $("play").textContent = "▶ Replay";
-}
-
-function draw() {
-  // Spatial gaps are stretched for legibility. Only the endpoint is a solved instant.
-  const progress = Number($("scrub").value) / 1000;
-  const first = Math.min(...times);
-  const span = Math.max(1, Math.max(...times) - first);
-  document.querySelectorAll(".lane svg").forEach((bike, i) => {
-    const lag = (times[i] - first) / span;
-    bike.style.left = (76 - lag * 38 - (1 - progress) * 82) + "%";
-  });
-  $("clock").value = progress === 1 ? first + " µs" : "Slow motion";
-}
-
-function play() {
-  if (frame != null) return stop();
-  if (reduced.matches) return;
-  if ($("scrub").value === "1000") $("scrub").value = 0;
-  const start = performance.now() - 2 * Number($("scrub").value);
-  $("play").textContent = "Ⅱ Pause";
-  function step(now) {
-    $("scrub").value = Math.min(1000, (now - start) / 2);
-    draw();
-    if ($("scrub").value === "1000") stop();
-    else frame = requestAnimationFrame(step);
+function choose(times) {
+  const left = options.findIndex(o => same(times,o.times));
+  $("left").selectedIndex = left;
+  if ($("right").selectedIndex === left && options.length > 1) {
+    $("right").selectedIndex = left === 0 ? 1 : 0;
   }
-  frame = requestAnimationFrame(step);
+  mountReplays();
 }
 
-function show(index, witness, custom = false) {
-  stop();
-  if (!custom && activeClaim && showingClaim) {
-    $("answer").textContent = "Possible. Check again to replay this order.";
+function populate(extra) {
+  options = Race.outcomes(report);
+  if (extra && !options.some(o => same(o.times,extra))) options.push({times:extra,label:"Judge’s order"});
+  for (const id of ["left","right"]) {
+    $(id).replaceChildren();
+    options.forEach(o => $(id).add(new Option(o.label)));
   }
-  showingClaim = custom;
-  times = witness.times;
-  const row = report.results[index];
-  const rider = report.riders[index];
-  const rank = 1 + times.filter(t => t < times[index]).length;
-  const first = Math.min(...times);
-  $("scene").textContent = custom ? "Judge’s order" : row.id + " · rank " + rank;
-  $("scrub").value = 1000;
-  const lo = Math.min(...report.riders.map(r => r.lo));
-  const hi = Math.max(...report.riders.map(r => r.hi));
-  const position = t => hi === lo ? 50 : 100 * (t - lo) / (hi - lo);
-  $("track").replaceChildren();
+  const shared = report.results.find(r => r.best === 1 && r.solo.status === "impossible");
+  const alternate = shared && !same(options[0].times,shared.ranks[0].times)
+    ? options.findIndex(o => same(o.times,shared.ranks[0].times))
+    : options.findIndex(o =>
+    o.times.some((_,i) => rankAt(o.times,i) !== rankAt(options[0].times,i)));
+  $("right").selectedIndex = alternate < 0 ? Math.min(1,options.length-1) : alternate;
+}
+
+function paintProfile() {
+  const {riders,results} = report;
+  const row = results[selected], rider = riders[selected];
+  const lo = Math.min(...riders.map(r => r.lo)), hi = Math.max(...riders.map(r => r.hi));
+  const pos = t => hi === lo ? 50 : (t-lo)/(hi-lo)*100;
   $("rows").replaceChildren();
-  report.riders.forEach((r, i) => {
-    const lane = node("div", "", $("track"));
-    lane.className = "lane";
-    lane.style.color = colors[i % colors.length];
-    node("b", String(i + 1).padStart(2, "0"), lane);
-    lane.insertAdjacentHTML("beforeend",
-      '<svg viewBox="0 0 190 112" preserveAspectRatio="xMaxYMid"><use href="#rider" width="190" height="112"/></svg>');
-    const label = node("div", r.id, lane);
-    node("small", (times[i] === first ? "FIRST" : "+" + (times[i] - first) + " µs"), label);
-    const button = node("button", "", $("rows"));
-    button.className = "row";
-    button.setAttribute("aria-pressed", i === index);
-    const status = report.results[i].first.status;
-    button.setAttribute("aria-label", r.id + ", first " + status + ", interval " + r.lo + " to " +
-      r.hi + ", witness " + times[i] + " microseconds. Show best rank.");
-    node("strong", r.id, button).style.color = lane.style.color;
-    const scale = node("span", "", button);
-    scale.className = "scale";
-    scale.style.color = lane.style.color;
-    const windowBar = node("i", "", scale);
-    windowBar.style.left = position(r.lo) + "%";
-    windowBar.style.width = position(r.hi) - position(r.lo) + "%";
-    node("b", "", scale).style.left = position(times[i]) + "%";
-    node("span", status[0].toUpperCase() + status.slice(1), button);
+  riders.forEach((r,i) => {
+    const button = node("button","",$("rows"),"row");
+    const label = results[i].first.status;
+    button.setAttribute("aria-pressed", i === selected);
+    button.setAttribute("aria-label",r.id + ", first " + label + ". Show best rank.");
+    node("strong",r.id,button);
+    const bar = node("span","",button,"interval");
+    bar.style.color = palette[i%4];
+    const line = node("i","",bar);
+    line.style.left = pos(r.lo)+"%";
+    line.style.width = pos(r.hi)-pos(r.lo)+"%";
+    node("b","",bar).style.left = pos(selectedTimes[i])+"%";
+    node("span",label,button);
     button.onclick = () => {
-      show(i, report.results[i].ranks[0]);
+      selected = i;
+      choose(results[i].ranks[0].times);
       $("rows").children[i].focus({preventScroll:true});
     };
   });
   $("axis").replaceChildren();
-  for (const label of [lo + " µs", "● WITNESS", hi + " µs"]) node("span", label, $("axis"));
+  for (const value of [lo + " µs","● A",hi + " µs"]) node("span",value,$("axis"));
+  $("lower").value = rider.lo;
+  $("upper").value = rider.hi;
+  $("error").hidden = true;
+  $("remove").textContent = "Remove " + rider.id;
   const proof = $("proof");
   proof.replaceChildren();
-  node("strong", row.id + "  ·  [" + rider.lo + ", " + rider.hi + "] µs", proof);
-  const choices = node("div", "Possible ranks", proof);
-  choices.className = "choices";
-  row.ranks.forEach((w, k) => {
-    const button = node("button", w.rank, choices);
-    button.setAttribute("aria-pressed", rank === w.rank);
-    button.setAttribute("aria-label", "Show " + row.id + " at rank " + w.rank);
+  node("h3",row.id + " · [" + rider.lo + ", " + rider.hi + "] µs",proof);
+  const choices = node("div","Attainable ranks",proof,"choices");
+  row.ranks.forEach((w,k) => {
+    const button = node("button",w.rank,choices);
+    button.setAttribute("aria-pressed",w.rank === rankAt(selectedTimes,selected));
+    button.setAttribute("aria-label","Show " + rider.id + " at rank " + w.rank);
     button.onclick = () => {
-      show(index, w);
+      choose(w.times);
       document.querySelectorAll(".choices button")[k].focus({preventScroll:true});
     };
   });
   for (const gap of row.gaps) {
-    const label = gap.from === gap.to ? "Rank " + gap.from : "Ranks " + gap.from + "–" + gap.to;
-    node("p", label + " impossible. " + gap.reason, proof);
+    const name = gap.from === gap.to ? "Rank " + gap.from : "Ranks " + gap.from + "–" + gap.to;
+    node("p",name + " impossible. " + gap.reason,proof,"bad");
   }
-  node("p", "Sole first is " + row.solo.status + ". " + row.solo.reason, proof);
-  if (row.first.status !== row.solo.status || row.first.status === "impossible") {
-    node("p", "Including ties · " + row.first.reason, proof);
-  }
-  node("p", "Witness (µs) · " + report.riders.map((p,i) => p.id + " " + times[i]).join(" · "), proof);
-  draw();
+  node("p","Sole first is " + row.solo.status + ". " + row.solo.reason,proof);
+  if (row.solo.status !== row.first.status) node("p","Including ties · " + row.first.reason,proof);
+  node("p","Replay A · " + rider.id + " at " + selectedTimes[selected] + " µs · rank " +
+    rankAt(selectedTimes,selected),proof,"accent");
 }
 
-function clearClaim() {
-  activeClaim = "";
-  $("answer").textContent = "";
-  if (showingClaim && report) {
-    const i = report.results.findIndex(r => r.best === 1);
-    show(i, report.results[i].ranks[0]);
+function matrix() {
+  const box = $("matrix");
+  box.replaceChildren();
+  const table = node("table","",box);
+  const head = node("tr","",node("thead","",table));
+  for (const title of ["Rider","Interval (µs)","Ranks","First incl. ties","Sole first","Witness A (µs)","Witness B (µs)"]) {
+    node("th",title,head);
+  }
+  const body = node("tbody","",table);
+  report.results.forEach((r,i) => {
+    const p = report.riders[i];
+    const tr = node("tr","",body);
+    node("th",r.id,tr);
+    const right = options[$("right").selectedIndex].times[i];
+    for (const v of ["["+p.lo+", "+p.hi+"]", r.ranks.map(w=>w.rank).join(", "),r.first.status,
+      r.solo.status,selectedTimes[i],right]) node("td",v,tr);
+  });
+}
+
+function resetVerdict() {
+  if (checked && report && report.challenge?.possible) {
+    populate();
+    mountReplays();
+  }
+  checked = "";
+  if (report) report.challenge = null;
+  $("compare").hidden = true;
+  $("answer").textContent = "Enter a complete order to test it against every timing window.";
+  $("answer").className = "";
+  $("audit").textContent = "";
+}
+
+function claimKeys() {
+  $("keys").replaceChildren();
+  for (const value of [...report.riders.map(r=>r.id),">","="]) {
+    const key = node("button",value,$("keys"));
+    key.type = "button";
+    key.onclick = () => {
+      resetVerdict();
+      $("claim").value += value;
+      $("claim").scrollLeft = $("claim").scrollWidth;
+    };
   }
 }
-function update() {
-  stop();
-  showingClaim = false;
-  clearClaim();
-  $("source").textContent = $("preset").selectedIndex === 4 ? "USER INPUT / TRACK CYCLING" : "SYNTHETIC RACE / TRACK CYCLING";
+
+function update(id, presetClaim) {
+  replay.stop();
+  report = null;
+  resetVerdict();
+  let problem;
   try {
     report = PhotoFinish.analyze($("data").value);
-  } catch (error) {
-    report = null;
-    $("display").hidden = $("save").disabled = $("check").disabled = true;
-    $("error").hidden = false;
-    $("error").textContent = error.message;
+  } catch (e) { problem = e.message; }
+  for (const key of ["display","analysis","matrix","keys"]) $(key).hidden = !report;
+  for (const key of ["save","download","adjust","check","claim","clear","verify","add","remove"]) {
+    $(key).disabled = !report;
+  }
+  $("error").hidden = !!report;
+  $("error").textContent = problem || "";
+  $("data").setAttribute("aria-invalid",!report);
+  if (!report) {
     $("headline").textContent = "Check the evidence.";
+    $("question").textContent = $("answer").textContent = $("audit").textContent = problem;
+    $("lower").value = $("upper").value = "";
+    $("remove").textContent = "Remove selected";
     return;
   }
-  $("display").hidden = $("save").disabled = $("check").disabled = false;
-  $("error").hidden = true;
-  const count = report.results.filter(r => r.first.status !== "impossible").length;
-  $("headline").textContent = count === 1 ? "One guaranteed winner." : count + " possible winners.";
-  const index = report.results.findIndex(r => r.best === 1);
-  show(index, report.results[index].ranks[0]);
+  const eligible = report.results.filter(r=>r.best === 1);
+  selected = report.riders.findIndex(r=>r.id === id);
+  if (selected < 0) selected = report.results.indexOf(eligible[0]);
+  $("headline").textContent = eligible.length === 1 ? "One guaranteed winner." : eligible.length + " possible winners.";
+  $("add").disabled = report.riders.length === 16;
+  $("remove").disabled = report.riders.length === 1;
+  $("claim").value = presetClaim || report.riders.map(r=>r.id).join(">");
+  claimKeys();
+  populate();
+  choose(report.results[selected].ranks[0].times);
 }
 
-function loadCase() {
-  $("data").value = samples[$("preset").selectedIndex];
-  update();
-  $("claim").value = report.riders.map(r => r.id).join(" > ");
+function edit(text, id) {
+  $("preset").selectedIndex = Race.cases.length;
+  $("data").value = text;
+  update(id);
 }
-$("challenge").onsubmit = event => {
-  event.preventDefault();
-  clearClaim();
-  $("answer").className = "bad";
+$("data").oninput = () => {
+  $("preset").selectedIndex = Race.cases.length;
+  update(report?.riders[selected].id);
+};
+$("add").onclick = () => {
+  let n = 1;
+  while (report.riders.some(r=>r.id === "R"+n)) n++;
+  const id = "R"+n;
+  const {lo,hi} = report.riders[selected];
+  edit(Race.asText([...report.riders,{id,lo,hi}]),id);
+};
+$("remove").onclick = () => edit(Race.asText(report.riders.filter((_,i)=>i!==selected)));
+$("apply").onclick = () => {
+  const id = report.riders[selected].id;
+  const lower = $("lower").value, upper = $("upper").value;
+  const lines = Race.asText(report.riders).split("\n");
+  lines[selected] = id + " " + lower + ".." + upper;
   try {
-    const order = $("claim").value;
-    if (!order) throw new Error("Enter an order to challenge.");
-    const result = PhotoFinish.analyze($("data").value, order).challenge;
-    activeClaim = order;
-    if (result.possible) {
-      $("answer").className = "blue";
-      $("answer").textContent = "Possible. The camera shows the earliest valid finish for each group.";
-      show(result.times.indexOf(Math.min(...result.times)), result, true);
-    } else {
-      $("answer").textContent = "Impossible. " + result.reason;
-    }
+    if (!/^[0-9]+$/.test(lower) || !/^[0-9]+$/.test(upper)) throw Error("Use unsigned decimal bounds.");
+    PhotoFinish.analyze(lines.join("\n"));
+    edit(lines.join("\n"),id);
   } catch (error) {
-    $("answer").textContent = error.message;
+    $("error").hidden = false;
+    $("error").textContent = "Not applied. " + error.message;
   }
 };
-$("save").onclick = () => {
-  const blob = new Blob([PhotoFinish.evidence($("data").value, activeClaim)], {type:"application/json"});
+
+$("challenge").onsubmit = event => {
+  event.preventDefault();
+  resetVerdict();
+  try {
+    const order = $("claim").value;
+    if (!order) throw Error("Enter an order to challenge.");
+    const result = PhotoFinish.analyze($("data").value,order).challenge;
+    checked = order;
+    report.challenge = result;
+    const answer = $("answer");
+    answer.replaceChildren();
+    node("h3",result.possible ? "Possible." : "Impossible.",answer,result.possible ? "accent" : "bad");
+    node("p",result.claim,answer,"mono");
+    if (result.possible) {
+      populate(result.times);
+      selected = result.times.indexOf(Math.min(...result.times));
+      choose(result.times);
+      $("compare").hidden = false;
+    } else node("p",result.reason,answer);
+    report.riders.forEach((r,i) => {
+      const line = node("div","",answer,"trace");
+      node("strong",r.id,line);
+      node("span","["+r.lo+", "+r.hi+"]",line);
+      if (result.possible) node("b",result.times[i]+" µs",line);
+    });
+  } catch (error) {
+    $("answer").textContent = error.message;
+    $("answer").className = "bad";
+  }
+};
+$("claim").oninput = resetVerdict;
+$("clear").onclick = () => {
+  resetVerdict();
+  $("claim").value = "";
+  $("claim").focus();
+};
+$("compare").onclick = () => choose(report.challenge.times);
+$("verify").onclick = () => {
+  const audit = Race.verify(report,enumerate);
+  $("audit").textContent = !audit.supported ? "Outside the enumeration limit. Try a smaller case." :
+    (audit.matches ? "Agreement" : "Mismatch") + " · " + audit.total + " assignments · " + audit.orders + " distinct orders.";
+};
+$("save").onclick = $("download").onclick = () => {
+  const blob = new Blob([PhotoFinish.evidence($("data").value,checked)], {type:"application/json"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "photo-finish.json";
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  setTimeout(() => URL.revokeObjectURL(a.href),1000);
 };
-$("data").oninput = () => { $("preset").selectedIndex = 4; update(); };
-$("claim").oninput = clearClaim;
-$("preset").onchange = loadCase;
-$("play").onclick = play;
-$("scrub").oninput = () => { stop(); draw(); };
-reduced.onchange = () => { stop(); $("scrub").value = 1000; if (report) draw(); };
-loadCase();
+$("left").onchange = $("right").onchange = mountReplays;
+for (const [name] of Race.cases) $("preset").add(new Option(name));
+$("preset").add(new Option("Custom evidence"));
+$("preset").lastChild.disabled = true;
+$("preset").onchange = () => {
+  const [,text,order] = Race.cases[$("preset").selectedIndex];
+  $("data").value = text;
+  update(null,order);
+};
+$("preset").onchange();
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", () => {
+  if (a.hash !== "#opening") opening.stop();
+  if (a.hash !== "#race") replay.stop();
+}));

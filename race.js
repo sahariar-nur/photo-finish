@@ -1,0 +1,90 @@
+"use strict";
+
+// Presentation adapter. Only the solver produces verdicts and timestamps.
+const Race = (() => {
+  const solver = typeof module !== "undefined" ? require("./engine.js") : PhotoFinish;
+  const cases = [
+    ["Close call", "AERO 9912000 +/- 2\nBOLT 9912001 +/- 2\nCOVE 9912003 +/- 1\nDUSK 9912007 +/- 1", "AERO=COVE>BOLT>DUSK"],
+    ["Missing second place", "AERO 0..2\nBOLT 1..1\nCOVE 1..1", "BOLT>AERO>COVE"],
+    ["Dead heat", "AERO 100 +/- 0\nBOLT 100 +/- 0\nCOVE 101..102", "AERO=BOLT>COVE"],
+    ["One microsecond", "AERO 100..100\nBOLT 101..101\nCOVE 102..102", "AERO>BOLT>COVE"],
+    ["Nested intervals", "AERO 6..14\nBOLT 7..12\nCOVE 8..10\nDUSK 9..9", "AERO>BOLT>COVE>DUSK"],
+    ["Overlap", "AERO 5..9\nBOLT 8..12\nCOVE 10..14", "BOLT>AERO>COVE"],
+    ["Impossible order", "AERO 1..2\nBOLT 1..2\nCOVE 1..2", "AERO>BOLT>COVE"],
+    ["Upper limit", "AERO 999999999999997..999999999999999\nBOLT 999999999999998..999999999999999", "BOLT>AERO"]
+  ];
+
+  function outcomes(report) {
+    const choices = new Map();
+    const add = times => {
+      const key = times.join(",");
+      if (!choices.has(key)) {
+        const label = String(choices.size + 1).padStart(2,"0") + " · " + order(times).join(" > ");
+        choices.set(key, {label, times});
+      }
+    };
+    function order(times) {
+      return [...new Set(times)].sort((a,b) => a-b).map(t =>
+        report.riders.filter((_,i) => times[i] === t).map(r => r.id).join("="));
+    }
+    for (const row of report.results) {
+      for (const w of row.ranks) add(w.times);
+    }
+    // Ask the solver for the orders induced by the two endpoint assignments.
+    for (const side of ["lo","hi"]) {
+      const times = report.riders.map(r => r[side]);
+      const solved = solver.analyze(asText(report.riders), order(times).join(">")).challenge;
+      add(solved.times);
+    }
+    return [...choices.values()];
+  }
+
+  function asText(riders) {
+    return riders.map(r => r.id + " " + (r.measured === undefined ?
+      r.lo + ".." + r.hi : r.measured + " +/- " + r.radius)).join("\n");
+  }
+
+  // Common zero and scale across BOTH panels. Subtract before scaling, especially
+  // when 15-digit timestamps differ by a single tick. The rim meets x=72 at p=cross.
+  function timeline(a, b) {
+    const all = a.concat(b);
+    const start = Math.min(...all), end = Math.max(...all);
+    const span = Math.max(1, end - start);
+    const crossing = time => 650 + (time - start) / span * 300;
+    return { start, end, crossing };
+  }
+  const front = (progress, cross) => 72 + (progress - cross) * 0.065;
+
+  function verify(report, oracle) {
+    const boxes = report.riders.map(r => [r.lo,r.hi]);
+    const count = boxes.reduce((n,[a,b]) => n * (b-a+1),1);
+    if (boxes.length > 6 || count > 20000) return {supported:false};
+    const { total, outcomes, orders } = oracle(boxes);
+    const status = n => n === total ? "guaranteed" : n ? "possible" : "impossible";
+    const inside = times => times.length === boxes.length && boxes.every(([a,b],i) =>
+      Number.isSafeInteger(times[i]) && a <= times[i] && times[i] <= b);
+    const rank = (times,i) => times.filter(t => t < times[i]).length + 1;
+    const ok = report.results.every((r,i) => {
+      const o = outcomes[i];
+      return status(o.wins) === r.first.status && status(o.solos) === r.solo.status &&
+        Math.min(...o.ranks) === r.best && Math.max(...o.ranks) === r.worst &&
+        o.ranks.size === r.ranks.length && new Set(r.ranks.map(w => w.rank)).size === o.ranks.size &&
+        r.ranks.every(w => o.ranks.has(w.rank) && inside(w.times) && rank(w.times,i) === w.rank);
+    });
+    let orderOK = true;
+    if (report.challenge) {
+      const {claim,possible,times} = report.challenge;
+      const letters = report.riders.map((_,i) => String.fromCharCode(65+i));
+      const normalized = claim.replace(/[A-Z][A-Z0-9_]*/g, id => letters[report.riders.findIndex(r => r.id === id)]);
+      orderOK = orders.has(normalized) === possible;
+      if (possible) {
+        const groups = [...new Set(times)].sort((a,b) => a-b)
+          .map(t => letters.filter((_,i) => times[i] === t).join("="));
+        orderOK = orderOK && inside(times) && groups.join(">") === normalized;
+      }
+    }
+    return {supported:true, total, orders:orders.size, matches:ok && orderOK};
+  }
+  return {cases, outcomes, asText, timeline, front, verify};
+})();
+if (typeof module !== "undefined") module.exports = Race;

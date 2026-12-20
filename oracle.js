@@ -1,6 +1,6 @@
 "use strict";
 
-// Only for small valid boxes supplied directly by the tests. No production imports.
+// Only for small valid boxes supplied by tests or the inspector. No production imports.
 function enumerate(boxes) {
   if (boxes.length > 6 || boxes.reduce((n, [a, b]) => n * (b - a + 1), 1) > 100000) {
     throw new Error("Oracle budget exceeded");
@@ -38,4 +38,4 @@ function enumerate(boxes) {
   visit([]);
   return { total, outcomes, orders };
 }
-module.exports = enumerate;
+if (typeof module !== "undefined") module.exports = enumerate;
