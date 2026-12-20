@@ -9,6 +9,11 @@ const same = (a,b) => a.join() === b.join();
 function mountReplays() {
   const a = options[$("left").selectedIndex], b = options[$("right").selectedIndex];
   replay.mount(report,a.times,b.times);
+  [a,b].forEach((o,i) => {
+    const caption = $(i ? "orderB" : "orderA");
+    caption.textContent = o.label.replaceAll("="," = ");
+    caption.classList.toggle("extended",o.label.length > 35);
+  });
   selectedTimes = a.times;
   const n = report.results.filter(r => r.best === 1).length;
   const tieOnly = report.results.find(r => r.best === 1 && r.solo.status === "impossible");
@@ -22,6 +27,13 @@ function mountReplays() {
         report.riders.filter((r,i) => times[i] === t && r.id !== tieOnly.id).map(r => r.id).join("="));
       $("claim").value = [tieOnly.id,...groups].join(">");
       $("challenge").requestSubmit();
+      $("tryTie").hidden = false;
+      $("tryTie").onclick = () => {
+        const leaders = report.riders.filter((_,i)=>times[i] === Math.min(...times));
+        $("claim").value = [leaders.map(r=>r.id).join("="),...groups.slice(1)].join(">");
+        $("challenge").requestSubmit();
+        $("compare").focus({preventScroll:true});
+      };
     };
   }
   const message = tieOnly ? tieOnly.id + " can share first but cannot win alone." :
@@ -43,7 +55,9 @@ function choose(times) {
 
 function populate(extra) {
   options = Race.outcomes(report);
-  if (extra && !options.some(o => same(o.times,extra))) options.push({times:extra,label:"Judge’s order"});
+  if (extra && !options.some(o => same(o.times,extra))) {
+    options.push({times:extra,label:"Judge · " + report.challenge.claim.replaceAll(">"," > ")});
+  }
   for (const id of ["left","right"]) {
     $(id).replaceChildren();
     options.forEach(o => $(id).add(new Option(o.label)));
@@ -137,6 +151,7 @@ function resetVerdict() {
   checked = "";
   if (report) report.challenge = null;
   $("compare").hidden = true;
+  $("tryTie").hidden = $("checkProof").hidden = true;
   $("answer").textContent = "Enter a complete order to test it against every timing window.";
   $("answer").className = "";
   $("audit").textContent = "";
@@ -170,6 +185,11 @@ function update(id, presetClaim) {
   $("error").hidden = !!report;
   $("error").textContent = problem || "";
   $("data").setAttribute("aria-invalid",!report);
+  const starter = $("data").value === Race.cases[0][1];
+  $("quick").textContent = starter ? "Can COVE win alone? Test the 1 µs gap ↓" :
+    report ? "Compare finishes ↓" : "Check the evidence ↓";
+  $("quick").href = starter ? "#judge" : report ? "#race" : "#lab";
+  $("quick").onclick = starter ? () => $("breakTie").click() : null;
   if (!report) {
     $("breakTie").hidden = true;
     $("headline").textContent = "Check the evidence.";
@@ -199,6 +219,24 @@ $("data").oninput = () => {
   $("preset").selectedIndex = Race.cases.length;
   update(report?.riders[selected].id);
 };
+// Avoid inserting huge clipboard values into the text controls. A single-line
+// input would also silently merge IDs from different lines.
+for (const [id,limit] of [["data",4096],["claim",512],["lower",15],["upper",15]]) {
+  $(id).onpaste = event => {
+    const raw = event.clipboardData?.getData("text/plain");
+    if (!raw) return;
+    const field = $(id);
+    const remaining = field.value.length - (field.selectionEnd - field.selectionStart);
+    const multiline = id !== "data" && /[\r\n]/.test(raw);
+    if (!multiline && raw.length <= 2*limit && remaining + raw.replace(/\r\n/g,"\n").length <= limit) return;
+    event.preventDefault();
+    const message = multiline ? "Paste one line here." : "Limit is " + limit + " characters.";
+    if (id === "claim") resetVerdict();
+    const alert = $(id === "claim" ? "answer" : "error");
+    alert.hidden = false;
+    alert.textContent = "Paste rejected. " + message;
+  };
+}
 $("add").onclick = () => {
   let n = 1;
   while (report.riders.some(r=>r.id === "R"+n)) n++;
@@ -231,6 +269,7 @@ $("challenge").onsubmit = event => {
     const result = PhotoFinish.analyze($("data").value,order).challenge;
     checked = order;
     report.challenge = result;
+    $("checkProof").hidden = false;
     const answer = $("answer");
     answer.replaceChildren();
     node("h3",result.possible ? "Possible." : "Impossible.",answer,result.possible ? "accent" : "bad");
@@ -241,6 +280,7 @@ $("challenge").onsubmit = event => {
       choose(result.times);
       $("compare").hidden = false;
     } else node("p",result.reason,answer);
+    node("small",result.possible ? "RIDER · WINDOW · WITNESS (µs)" : "RIDER · WINDOW (µs)",answer);
     report.riders.forEach((r,i) => {
       const line = node("div","",answer,"trace");
       node("strong",r.id,line);

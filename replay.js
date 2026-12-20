@@ -19,7 +19,10 @@ function player(slider, button, duration, draw, reverse) {
     frame = null;
     button.textContent = reverse ? (slider.value === "1000" ? "▶ Replay" : "▶ Play") : "↻";
     button.setAttribute("aria-label", reverse ? "Play forward" : "Play opening");
-    if (reverse) reverse.textContent = "◀";
+    if (reverse) {
+      reverse.textContent = "◀";
+      reverse.setAttribute("aria-label","Play backward");
+    }
   };
   const seek = value => {
     slider.value = value;
@@ -36,7 +39,10 @@ function player(slider, button, duration, draw, reverse) {
     const then = performance.now();
     button.textContent = reverse ? "Ⅱ Pause" : "Ⅱ";
     button.setAttribute("aria-label","Pause");
-    if (reverse && sign < 0) reverse.textContent = "Ⅱ";
+    if (reverse && sign < 0) {
+      reverse.textContent = "Ⅱ";
+      reverse.setAttribute("aria-label","Pause reverse playback");
+    }
     function step(now) {
       if (reduced.matches) return finish();
       const value = start + sign * Math.max(0, now - then) * 1000 / duration;
@@ -100,6 +106,7 @@ function comparison() {
     [a,b].forEach((times,side) => {
       const track = $(side ? "other" : "track");
       track.replaceChildren();
+      track.classList.toggle("long",report.riders.some(r => r.hi >= 100000000 || r.id.length > 7));
       const earliest = Math.min(...times);
       report.riders.forEach((r,i) => {
         const lane = node("div","",track,"lane");
@@ -116,8 +123,8 @@ function comparison() {
         output.dataset.time = times[i];
         output.setAttribute("aria-label","Freeze both replays at " + r.id + " crossing, " + times[i] + " microseconds");
         output.onclick = () => {
-          control.stop();
           $("scrub").value = cross;
+          control.stop();
           // A range thumb has limited resolution. Keep the selected integer instant
           // separate so its rounding cannot change a crossing decision.
           $("clock").value = times[i] + " µs";

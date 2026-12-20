@@ -85,7 +85,7 @@
       <h1 id="title">PHOTO<br>FINISH<span>.</span></h1>
       <p>When the clock cannot decide.</p>
       <a class="primary" href="#lab">Open evidence lab <span>↗</span></a>
-      <a class="compareLink" href="#race">Compare finishes ↓</a>
+      <a class="compareLink" id="quick" href="#judge">Can COVE win alone? Test the 1 µs gap ↓</a>
     </div>
     <div class="film">
       <button id="introPlay" aria-label="Replay opening">↻</button>
@@ -105,9 +105,9 @@
       <div id="display">
         <div class="pair">
           <article><div class="board"><label for="left">A</label><select id="left" aria-label="Outcome A"></select></div>
-            <div id="track" class="track"></div></article>
+            <p class="order" id="orderA"></p><div id="track" class="track"></div></article>
           <article><div class="board"><label for="right">B</label><select id="right" aria-label="Outcome B"></select></div>
-            <div id="other" class="track"></div></article>
+            <p class="order" id="orderB"></p><div id="other" class="track"></div></article>
         </div>
         <div class="transport">
           <button id="reverse" aria-label="Play backward">◀</button>
@@ -128,7 +128,7 @@
         <article class="edit">
           <h3>Timing evidence <span>µs</span></h3>
           <label for="data">One rider per line. Use <code>ID 100 +/- 2</code> or <code>ID 98..102</code>.</label>
-          <textarea id="data" rows="5" spellcheck="false" autocapitalize="characters"></textarea>
+          <textarea id="data" aria-describedby="error" rows="5" spellcheck="false" autocapitalize="characters"></textarea>
           <p id="error" role="alert" hidden></p>
           <div class="tools"><button id="add">+ Add rider</button><button id="remove">Remove selected</button></div>
           <fieldset id="adjust"><legend>Selected interval · inclusive</legend>
@@ -161,7 +161,9 @@
         <article class="verdict">
           <div class="eyebrow">ORDER VERDICT</div>
           <div id="answer" role="status"></div>
+          <button id="tryTie" hidden>Allow a tie instead →</button>
           <a id="compare" href="#race" hidden>Replay this order ↑</a>
+          <a id="checkProof" href="#inspect" hidden>Verify this result ↓</a>
         </article>
       </div>
     </section>
@@ -175,7 +177,7 @@
       <article id="matrix" tabindex="0" aria-label="Scrollable proof table"></article>
       <div class="verify">
         <div><h3>Independent enumeration</h3>
-          <p class="note">Up to 6 riders and 20,000 assignments. Checks winners, ranks, witnesses and the current checked order by enumeration.</p>
+          <p class="note">Up to 6 riders and 20,000 assignments. Recounts winners, ranks, gaps and the checked order from the parsed windows.</p>
           <p id="audit" role="status"></p></div>
         <button id="verify">Run oracle →</button>
       </div>

@@ -24,15 +24,27 @@ function exercise() {
   }
   try {
     expect(get("headline").textContent === "3 possible winners.", "opening");
-    get("breakTie").click();
+    get("quick").click();
     expect(get("answer").textContent.includes("9912003") &&
       get("answer").textContent.includes("9912002"), "one-tick obstruction");
+    get("tryTie").click();
+    expect(get("answer").textContent.startsWith("Possible.") && get("claim").value === "AERO=COVE>BOLT>DUSK", "one-click tie repair");
     expect(document.documentElement.scrollWidth <= innerWidth, "horizontal overflow");
     document.querySelectorAll(".row")[2].click();
     expect(get("proof").textContent.includes("Sole first is impossible"), "touching rival");
     expect(get("track").textContent.match(/FIRST/g).length === 2, "two leaders");
     enter("scrub", "300");
     expect(get("clock").value === "Slow motion", "scrubber");
+    for (const [id,payload] of [["data","1".repeat(100000)],["claim","AERO\n>BOLT"]]) {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text/plain",payload);
+      const paste = new ClipboardEvent("paste",{clipboardData,cancelable:true});
+      expect(!get(id).dispatchEvent(paste), "reject ambiguous or huge clipboard value");
+    }
+    for (let n=0; n<30; n++) {
+      enter("data",n%2 ? "A 0..1\nB 0..1" : "A 1..0");
+      expect(get("display").hidden === (n%2 === 0),"rapid edit visibility");
+    }
     enter("data", "A 1..2\nB 2..2");
     enter("claim", "B=A");
     get("check").click();
@@ -127,6 +139,7 @@ function exercise() {
           cells.forEach((cell,k) => {
             cell.click();
             expect(get("clock").value === cell.textContent, "exact time seek");
+            expect(get("play").textContent.includes("Play"), "resume selected crossing");
             for (const lane of document.querySelectorAll(".lane")) {
               const time = Number(lane.querySelector(".tick").dataset.time);
               const sprite = lane.querySelector(".sprite");

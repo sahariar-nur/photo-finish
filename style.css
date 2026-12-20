@@ -5,7 +5,7 @@ body { margin:0; background:#f8fafc; color:var(--ink); font:16px/1.45 "Segoe UI"
 [hidden] { display:none!important }
 a { color:var(--blue); text-decoration:none; font-weight:650 }
 a:hover { text-decoration:underline }
-button,input,textarea,select { font:inherit; color:inherit; background:#fff; border-radius:8px; border:1px solid #bccadb; min-width:0 }
+button,input,textarea,select { font:inherit; color:inherit; background:#fff; border-radius:8px; border:1px solid #7789a0; min-width:0 }
 button,select,.primary { cursor:pointer; padding:10px 16px; font-weight:600; font-size:14px; min-height:42px; transition:background .2s,border-color .2s }
 button:hover,select:hover { border-color:var(--blue); color:var(--blue) }
 button:disabled,fieldset[disabled] { opacity:.52; cursor:default }
@@ -183,7 +183,7 @@ footer { padding:28px 0 60px }
   #adjust { flex-wrap:wrap }
   #adjust label { flex-basis:40% }
   .lane { grid-template-columns:21% 1fr 27% }
-  .tick { font-size:11px }
+  .tick { font-size:12px }
   .trace { font-size:13px }
   .note,footer { font-size:13px }
 }
@@ -196,4 +196,46 @@ footer { padding:28px 0 60px }
   :root { scroll-behavior:auto }
   * { transition:none!important }
   #play,#reverse,#introPlay { display:none }
+}
+
+/* Keep full orders and exact digits legible when native selects clip. */
+.order { display:none; padding:11px 18px; background:#f2f6fd; color:#273e63; font:14px/1.5 var(--mono); overflow-wrap:anywhere }
+.order.extended { display:block }
+.compareLink { max-width:90vw; background:#ffffffdf; border-radius:5px; padding:4px 8px; margin-left:-8px }
+#answer small { display:block; color:var(--muted); margin:18px 0 8px; letter-spacing:.035em }
+#compare,#checkProof { display:inline-block; margin:16px 12px 0 0 }
+#tryTie { margin:15px 15px 0 0; color:#11359c; border-color:#7792ca }
+#notice:not(:empty) { padding:12px 0; font-size:15px }
+#matrix tbody th { position:sticky; left:0; background:white; box-shadow:1px 0 var(--line) }
+#matrix tr:hover>* { background:#f0f6ff }
+:focus-visible { outline-color:#bd350e }
+input,button,select,textarea,a { scroll-margin-block:84px }
+#save,.primary,select,button { touch-action:manipulation }
+#race { padding:38px 0 }
+#race .board { padding-block:12px }
+#race .heading { margin-bottom:18px }
+#race .lead { margin-bottom:16px }
+#lab .board { padding-block:14px }
+@media (max-width:1100px) {
+  .order { display:block }
+}
+@media (max-width:960px) {
+  .long .lane { grid-template-columns:minmax(0,1fr) auto; padding:7px 0; font-size:13px }
+  .long .road { grid-row:2; grid-column:1 / -1 }
+  .long .tick { font-size:13px; min-height:32px }
+  .long .sprite { max-width:94px }
+}
+@media (max-width:760px) {
+  #race { padding:28px 0 }
+  .heroCopy { max-width:88% }
+  .compareLink { margin-top:6px }
+  .transport { background:#f8fafc; border-top:1px solid var(--line) }
+  #clock { max-width:100%; overflow-wrap:anywhere }
+  #inspect .tools { margin-top:0 }
+  #matrix td,#matrix th { padding:12px 10px }
+  #inspect .tools button { padding:8px }
+}
+@media(max-width:350px) {
+  .heroCopy p { font-size:17px }
+  .compareLink { font-size:12px }
 }
