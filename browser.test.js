@@ -23,8 +23,26 @@ function exercise() {
     get(id).dispatchEvent(new Event("input"));
   }
   try {
+    get("fieldDemo").click();
+    expect(get("rows").children.length === 16 && document.activeElement === get("checkRanks"), "full field shortcut");
+    expect(get("rankAudit").textContent.includes("256 witnesses verified"), "all riders attain all ranks");
+    get("verify").click();
+    expect(get("audit").textContent.includes("Outside"), "enumeration stays bounded");
+    enter("data", "");
+    expect(get("checkRanks").disabled && !get("rankAudit").textContent, "invalid evidence clears rank check");
+    get("preset").selectedIndex = 0;
+    get("preset").dispatchEvent(new Event("change"));
     expect(get("headline").textContent === "3 possible winners.", "opening");
-    get("quick").click();
+    enter("data", "A 0..0\nB 1..1");
+    document.querySelector(".unreachable").click();
+    expect(get("rankDetail").textContent.includes("no rival can be ahead"), "worse than worst");
+    get("rows").children[1].click();
+    document.querySelector(".unreachable").click();
+    expect(get("rankDetail").textContent.includes("finishes behind A"), "better than best");
+    get("gapDemo").click();
+    expect(document.activeElement.dataset.rank === "2" && get("rankDetail").textContent.includes("Rank 2 impossible"),
+      "gap shortcut focuses the contradiction");
+    get("tickDemo").click();
     expect(get("answer").textContent.includes("9912003") &&
       get("answer").textContent.includes("9912002"), "one-tick obstruction");
     get("tryTie").click();
@@ -70,7 +88,17 @@ function exercise() {
     get("preset").selectedIndex = 1;
     get("preset").dispatchEvent(new Event("change"));
     expect(get("proof").textContent.includes("Rank 2 impossible"), "gap");
-    document.querySelectorAll(".choices button")[1].click();
+    const rankButtons = document.querySelectorAll(".choices button");
+    expect(rankButtons.length === 3 && rankButtons[1].classList.contains("unreachable"), "gap between attainable ranks");
+    const prior = get("left").value;
+    rankButtons[1].click();
+    expect(get("rankDetail").textContent.includes("BOLT and COVE are tied at 1 µs") && get("rankDetail").textContent.includes("at least 2 must") &&
+      get("left").value === prior && rankButtons[1].getAttribute("aria-expanded") === "true", "inspect gap without changing replay");
+    enter("lower", "1");
+    rankButtons[2].click();
+    expect(get("lower").value === "1" && get("data").value.includes("AERO 0..2"), "rank preserves unapplied draft");
+    expect(get("rankDetail").textContent.includes("2 µs only"), "third requires tick two");
+    expect(document.activeElement.dataset.rank === "3", "keyboard focus follows rank selection");
     expect(get("proof").textContent.includes("rank 3"), "rank selection");
     get("verify").click();
     expect(get("audit").textContent.includes("Agreement · 3 assignments"), "oracle");
@@ -124,6 +152,13 @@ function exercise() {
         enter("data","LAST 500..500");
         await reading;
         expect(get("data").value === "LAST 500..500","edit supersedes read");
+        get("preset").selectedIndex = 0;
+        get("preset").dispatchEvent(new Event("change"));
+        const superseded = upload(expected);
+        get("preset").selectedIndex = 3;
+        get("preset").dispatchEvent(new Event("change"));
+        await superseded;
+        expect(get("data").value === Race.cases[3][1], "preset change supersedes pending import");
         get("preset").selectedIndex = 0;
         get("preset").dispatchEvent(new Event("change"));
         const stale = upload(expected);
@@ -184,7 +219,7 @@ test("offline browser · timeline, tie, scrub, challenge, invalidation, reset an
 }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "finish-test-"));
   try {
-    for (const file of ["engine.js", "oracle.js", "race.js", "replay.js", "app.js", "style.css", "stadium.svg", "mark.svg"]) {
+    for (const file of ["engine.js", "rank-check.js", "oracle.js", "race.js", "replay.js", "app.js", "style.css", "stadium.svg", "mark.svg"]) {
       fs.copyFileSync(path.join(__dirname, file), path.join(dir, file));
     }
     const page = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");

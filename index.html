@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="engine.js"></script>
   <script defer src="oracle.js"></script>
+  <script defer src="rank-check.js"></script>
   <script defer src="race.js"></script>
   <script defer src="replay.js"></script>
   <script defer src="app.js"></script>
@@ -125,6 +126,12 @@
         <div><div class="eyebrow">02 / EVIDENCE LABORATORY</div><h2 id="headline" aria-live="polite"></h2></div>
         <label class="preset">Test case <select id="preset"></select></label>
       </div>
+      <div class="caseShortcuts" role="group" aria-label="Load example evidence">
+        <span>Load example</span>
+        <button id="gapDemo">Why can’t AERO finish second?</button>
+        <button id="tickDemo">Test the 1 µs contradiction</button>
+        <button id="fieldDemo">Verify a 16-rider field</button>
+      </div>
       <div class="split">
         <article class="edit">
           <h3>Timing evidence <span>µs</span></h3>
@@ -177,6 +184,12 @@
       <p class="lead">Independent inclusive windows on a common clock. Rank is one plus the number strictly earlier. Two tied leaders give 1, 1, 3. A possible result may fail in another assignment. A guarantee holds in every assignment.</p>
       <p id="notice" role="status"></p>
       <article id="matrix" tabindex="0" aria-label="Scrollable proof table"></article>
+      <div class="verify">
+        <div><h3>Rank verification</h3>
+          <p class="note">Check every place and its witness using sorted interval bounds. Supports all 16 riders.</p>
+          <p id="rankAudit" role="status"></p></div>
+        <button id="checkRanks">Check ranks →</button>
+      </div>
       <div class="verify">
         <div><h3>Independent enumeration</h3>
           <p class="note">Up to 6 riders and 20,000 assignments. Recounts winners, ranks, gaps and the checked order from the parsed windows.</p>

@@ -68,6 +68,7 @@ test("browser oracle checks agreement and catches corrupted claims, ranks and wi
     corrupt(r => r.results[0].first.status = "invalid");
     corrupt(r => r.results[0].ranks[0].times[0] = -1);
     corrupt(r => r.results[0].ranks[0].rank = 0);
+    for (const value of [false, 0, "", undefined]) corrupt(r => r.challenge = value);
     corrupt(r => r.challenge.possible = !r.challenge.possible);
     if (report.challenge.possible) corrupt(r => r.challenge.times[0] = -1);
   }
