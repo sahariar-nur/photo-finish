@@ -144,6 +144,7 @@ function matrix() {
 }
 
 function resetVerdict() {
+  $("pasteWarning").textContent = "";
   if (checked && report && report.challenge?.possible) {
     populate();
     mountReplays();
@@ -231,8 +232,7 @@ for (const [id,limit] of [["data",4096],["claim",512],["lower",15],["upper",15]]
     if (!multiline && raw.length <= 2*limit && remaining + raw.replace(/\r\n/g,"\n").length <= limit) return;
     event.preventDefault();
     const message = multiline ? "Paste one line here." : "Limit is " + limit + " characters.";
-    if (id === "claim") resetVerdict();
-    const alert = $(id === "claim" ? "answer" : "error");
+    const alert = $(id === "claim" ? "pasteWarning" : "error");
     alert.hidden = false;
     alert.textContent = "Paste rejected. " + message;
   };
@@ -320,8 +320,9 @@ function supersede() {
   $("notice").textContent = "";
 }
 document.addEventListener("input",supersede,true);
+document.addEventListener("submit",supersede,true);
 document.addEventListener("click",event => {
-  if (event.target.closest("button")) supersede();
+  if (event.target.closest("button, #quick, #breakTie, #compare")) supersede();
 },true);
 $("load").onclick = () => $("file").click();
 $("file").onchange = async () => {

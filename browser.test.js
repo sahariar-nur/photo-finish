@@ -29,6 +29,11 @@ function exercise() {
       get("answer").textContent.includes("9912002"), "one-tick obstruction");
     get("tryTie").click();
     expect(get("answer").textContent.startsWith("Possible.") && get("claim").value === "AERO=COVE>BOLT>DUSK", "one-click tie repair");
+    const rejected = new DataTransfer();
+    rejected.setData("text/plain","A\n>B");
+    get("claim").dispatchEvent(new ClipboardEvent("paste",{clipboardData:rejected,cancelable:true}));
+    expect(get("answer").textContent.startsWith("Possible.") && !get("compare").hidden,
+      "rejected paste preserves checked verdict");
     expect(document.documentElement.scrollWidth <= innerWidth, "horizontal overflow");
     document.querySelectorAll(".row")[2].click();
     expect(get("proof").textContent.includes("Sole first is impossible"), "touching rival");
@@ -113,6 +118,13 @@ function exercise() {
         enter("data","LAST 500..500");
         await reading;
         expect(get("data").value === "LAST 500..500","edit supersedes read");
+        get("preset").selectedIndex = 0;
+        get("preset").dispatchEvent(new Event("change"));
+        const stale = upload(expected);
+        get("quick").click();
+        await stale;
+        expect(get("answer").textContent.startsWith("Impossible.") && get("claim").value.startsWith("COVE>"),
+          "challenge supersedes read");
         document.body.textContent = "BROWSER_PASS";
       } catch (error) {
         document.body.textContent = "BROWSER_FAIL " + error.message;
