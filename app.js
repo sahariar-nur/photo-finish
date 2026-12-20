@@ -8,7 +8,7 @@ const samples = [
 ];
 const colors = ["#214afa", "#cf3f13", "#007d71", "#7247b8"];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let report, focusIndex, times, frame, activeClaim = "";
+let report, times, frame, activeClaim = "", showingClaim = false;
 
 function node(tag, content, parent) {
   const child = document.createElement(tag);
@@ -52,7 +52,10 @@ function play() {
 
 function show(index, witness, custom = false) {
   stop();
-  focusIndex = index;
+  if (!custom && activeClaim && showingClaim) {
+    $("answer").textContent = "Possible. Check again to replay this order.";
+  }
+  showingClaim = custom;
   times = witness.times;
   const row = report.results[index];
   const rider = report.riders[index];
@@ -110,6 +113,10 @@ function show(index, witness, custom = false) {
       document.querySelectorAll(".choices button")[k].focus({preventScroll:true});
     };
   });
+  for (const gap of row.gaps) {
+    const label = gap.from === gap.to ? "Rank " + gap.from : "Ranks " + gap.from + "–" + gap.to;
+    node("p", label + " impossible. " + gap.reason, proof);
+  }
   node("p", "Sole first is " + row.solo.status + ". " + row.solo.reason, proof);
   if (row.first.status !== row.solo.status || row.first.status === "impossible") {
     node("p", "Including ties · " + row.first.reason, proof);
@@ -121,9 +128,14 @@ function show(index, witness, custom = false) {
 function clearClaim() {
   activeClaim = "";
   $("answer").textContent = "";
+  if (showingClaim && report) {
+    const i = report.results.findIndex(r => r.best === 1);
+    show(i, report.results[i].ranks[0]);
+  }
 }
 function update() {
   stop();
+  showingClaim = false;
   clearClaim();
   $("source").textContent = $("preset").selectedIndex === 4 ? "USER INPUT / TRACK CYCLING" : "SYNTHETIC RACE / TRACK CYCLING";
   try {

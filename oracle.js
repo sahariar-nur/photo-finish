@@ -5,7 +5,7 @@ function enumerate(boxes) {
   if (boxes.length > 6 || boxes.reduce((n, [a, b]) => n * (b - a + 1), 1) > 100000) {
     throw new Error("Oracle budget exceeded");
   }
-  const outcomes = boxes.map(() => ({ ranks: new Set(), wins: 0, solos: 0 }));
+  const outcomes = boxes.map(() => ({ ranks: new Set(), observations: [], wins: 0, solos: 0 }));
   const orders = new Set();
   let total = 0;
   function visit(prefix) {
@@ -28,6 +28,7 @@ function enumerate(boxes) {
     prefix.forEach((value, i) => {
       const rank = sorted.indexOf(value) + 1;
       outcomes[i].ranks.add(rank);
+      outcomes[i].observations.push({ value, rank });
       if (rank === 1) {
         outcomes[i].wins++;
         if (sorted[1] !== value) outcomes[i].solos++;

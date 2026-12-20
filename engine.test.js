@@ -19,7 +19,7 @@ function compare(boxes, claims = []) {
   const expected = enumerate(boxes);
   const report = analyze(source);
   assert.equal(report.results.length, boxes.length);
-  expected.outcomes.forEach(({ ranks, wins, solos }, i) => {
+  expected.outcomes.forEach(({ ranks, wins, solos, observations }, i) => {
     const row = report.results[i];
     assert.equal(row.id, name(i));
     assert.equal(row.best, Math.min(...ranks), source);
@@ -27,6 +27,17 @@ function compare(boxes, claims = []) {
     assert.equal(row.first.status, status(wins, expected.total), source);
     assert.equal(row.solo.status, status(solos, expected.total), source);
     assert.deepEqual(row.ranks.map(w => w.rank), [...ranks].sort((a,b) => a-b), source);
+    const missing = [];
+    for (let r = row.best; r <= row.worst; r++) if (!ranks.has(r)) missing.push(r);
+    const explained = [];
+    for (const gap of row.gaps) {
+      const before = observations.filter(o => o.value < gap.tick);
+      const after = observations.filter(o => o.value >= gap.tick);
+      assert.equal(Math.max(...before.map(o => o.rank)), gap.from - 1);
+      assert.equal(Math.min(...after.map(o => o.rank)), gap.to + 1);
+      for (let r = gap.from; r <= gap.to; r++) explained.push(r);
+    }
+    assert.deepEqual(explained, missing);
     for (const { rank, times } of row.ranks) {
       checkTimes(times, boxes);
       assert.equal(1 + times.filter(t => t < times[i]).length, rank, source);
@@ -69,6 +80,10 @@ test("zero radius matches fixed endpoints, tied leaders skip place 2", () => {
   assert.equal(report.results[0].first.status, "guaranteed");
   assert.equal(report.results[0].solo.status, "impossible");
   assert.match(report.results[2].first.reason, /A finishes by 4/);
+});
+
+test("separate groups of fixed riders can force multiple gaps", () => {
+  compare([[0,4],[1,1],[1,1],[1,1],[3,3],[3,3]]);
 });
 
 test("all 1554 ordered races with 1–4 riders on 0..2 and every weak order", t => {

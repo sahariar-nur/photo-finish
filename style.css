@@ -11,7 +11,9 @@ button,select { min-height:38px; padding:7px 14px; font-size:14px; font-weight:6
 button:hover,select:hover { border-color:var(--blue); color:var(--blue) }
 button:disabled { opacity:.55; cursor:default }
 :focus-visible { outline:3px solid #ed5620; outline-offset:2px }
-#save,#clock,.bar span { margin-left:auto }
+header a,#clock,.bar span { margin-left:auto }
+header a { font-size:14px; color:var(--blue); font-weight:600; text-decoration:none }
+header a:hover { text-decoration:underline }
 .intro { margin:26px 0 20px; justify-content:space-between }
 .label { font:bold 12px var(--mono); letter-spacing:.08em; color:var(--sub) }
 .blue { color:var(--blue) }
@@ -72,6 +74,8 @@ footer { border-top:1px solid var(--rule); padding:18px 0; margin-top:24px }
   .intro { flex-wrap:wrap }
 }
 @media(max-width:560px) {
+  header a { display:none }
+  #save { margin-left:auto }
   header { gap:4px; height:60px }
   .brand { font-size:18px; gap:3px }
   .brand svg { width:29px }

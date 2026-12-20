@@ -77,8 +77,19 @@ const PhotoFinish = (() => {
       }
     }
     const witnesses = new Map();
+    const gaps = [];
+    let previousMax = null;
     for (const t of [...events].sort((a, b) => a - b)) {
       let rank = 1 + peers.filter(p => p.hi < t).length;
+      // Both bounds are nondecreasing. A jump over the preceding maximum
+      // certifies that no earlier or later tick can realize the missing ranks.
+      if (previousMax !== null && rank > previousMax + 1) {
+        gaps.push({
+          from: previousMax + 1, to: rank - 1, tick: t,
+          reason: "Before " + t + " µs, at most " + (previousMax - 1) +
+            " can finish ahead. From that tick, at least " + (rank - 1) + " must."
+        });
+      }
       const times = all.map(p => p === rider ? t : p.hi);
       if (!witnesses.has(rank)) witnesses.set(rank, times.slice());
       all.forEach((p, j) => {
@@ -88,11 +99,12 @@ const PhotoFinish = (() => {
           if (!witnesses.has(rank)) witnesses.set(rank, times.slice());
         }
       });
+      previousMax = rank;
     }
     const ranks = [...witnesses.keys()].sort((a, b) => a - b);
     return {
       id: rider.id, first: first(false), solo: first(true),
-      best: ranks[0], worst: ranks[ranks.length - 1],
+      best: ranks[0], worst: ranks[ranks.length - 1], gaps,
       ranks: ranks.map(rank => ({ rank, times: witnesses.get(rank) }))
     };
   }
