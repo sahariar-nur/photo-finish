@@ -3,6 +3,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {analyze} = require("./engine");
 
+const RankCheck = require("./rank-check");
+
 const top = 999999999999999n;
 const ids = Array.from({length:16}, (_, i) => String.fromCharCode(65 + i));
 const cmp = (a,b) => a < b ? -1 : a > b ? 1 : 0;
@@ -77,7 +79,9 @@ test("16-rider order statistics certify every rank, hole, winner status and witn
     cases.push(ids.map(() => [point(),point()].sort(cmp)));
   }
   for (const boxes of cases) {
-    const {results} = analyze(input(boxes));
+    const report = analyze(input(boxes));
+    assert.ok(RankCheck.verify(report));
+    const {results} = report;
     assert.equal(results.length, boxes.length);
     results.forEach((row,i) => verifyProfile(row,i,boxes));
   }
@@ -128,5 +132,22 @@ test("16-rider tie blocks certify the first impossible prefix and its stated bou
         }
       }
     }
+  }
+});
+
+test("rank verification rejects wrong places, incomplete profiles and invalid witnesses", () => {
+  const original = analyze("A 0..2\nB 1..1\nC 1..1");
+  for (const damage of [
+    r => r.results.pop(),
+    r => r.results[0].worst = 2,
+    r => r.results[0].ranks[1].rank = 2,
+    r => r.results[0].ranks.pop(),
+    r => r.results[0].ranks[0].times = [2, 1, 1],
+    r => r.results[0].ranks[0].times = [0, 1, 2],
+    r => r.results[0].ranks[0].times = [0.5, 1, 1]
+  ]) {
+    const copy = structuredClone(original);
+    damage(copy);
+    assert.equal(RankCheck.verify(copy), false, damage.toString());
   }
 });

@@ -149,3 +149,39 @@ test("import rejects wrong models, altered outputs, ambiguous JSON and non-witne
     raw.replace('"hi": 1','"hi": 1.00000000000000001'),
     Race.proof("A 0..1\nB 0..1","A=B",[2,2],[1,0])]) assert.throws(()=>Race.restore(bad));
 });
+
+test("import reconstructs measured windows and rejects partial or inconsistent records", () => {
+  const text = "A 999999999999998 +/- 1\nB 999999999999999..999999999999999";
+  const raw = Race.proof(text,"A=B",[999999999999999,999999999999999],
+    [999999999999997,999999999999999]);
+  const expected = Race.restore(raw);
+  assert.equal(expected.text,text);
+  assert.equal(expected.order,"A=B");
+  assert.deepEqual(Race.restore(raw.replace(/\n/g,"\r\n")),expected);
+
+  // These are plausible damaged/edited exports. Reconstructing from measured
+  // time and uncertainty must still check the separately recorded endpoints.
+  for (const [label,mutate] of [
+    ["stale lower endpoint", r => r.riders[0].lo++],
+    ["stale upper endpoint", r => r.riders[0].hi--],
+    ["missing uncertainty", r => delete r.riders[0].radius],
+    ["negative uncertainty", r => r.riders[0].radius = -1],
+    ["fractional measured time", r => r.riders[0].measured = 0.5],
+    ["numeric text", r => r.riders[0].lo = String(r.riders[0].lo)],
+    ["missing rider", r => r.riders.pop()],
+    ["reordered riders", r => r.riders.reverse()],
+    ["missing results", r => delete r.results],
+    ["missing unit", r => delete r.unit],
+    ["missing replay", r => delete r.replays.B],
+    ["truncated replay", r => r.replays.A.pop()],
+    ["extra replay rider", r => r.replays.A.push(999999999999999)],
+    ["missing checked order", r => delete r.challenge],
+    ["stale checked witness", r => r.challenge.times[0]--]
+  ]) {
+    const file = JSON.parse(raw);
+    mutate(file);
+    assert.throws(()=>Race.restore(JSON.stringify(file,null,2)+"\n"),label);
+  }
+  // A failed import must not poison later reconstruction of the original file.
+  assert.deepEqual(Race.restore(raw),expected);
+});

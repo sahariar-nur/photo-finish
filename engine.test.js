@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { analyze, evidence } = require("./engine");
 const enumerate = require("./oracle");
+const RankCheck = require("./rank-check");
 const name = i => String.fromCharCode(65 + i);
 const input = boxes => boxes.map(([lo, hi], i) => name(i) + " " + lo + ".." + hi).join("\n");
 const status = (hits, total) => hits === 0 ? "impossible" : hits === total ? "guaranteed" : "possible";
@@ -19,6 +20,7 @@ function compare(boxes, claims = []) {
   const expected = enumerate(boxes);
   const report = analyze(source);
   assert.equal(report.results.length, boxes.length);
+  assert.ok(RankCheck.verify(report), source);
   expected.outcomes.forEach(({ ranks, wins, solos, observations }, i) => {
     const row = report.results[i];
     assert.equal(row.id, name(i));
@@ -27,6 +29,13 @@ function compare(boxes, claims = []) {
     assert.equal(row.first.status, status(wins, expected.total), source);
     assert.equal(row.solo.status, status(solos, expected.total), source);
     assert.deepEqual(row.ranks.map(w => w.rank), [...ranks].sort((a,b) => a-b), source);
+    // Independently recover every tick at which the rider has each place.
+    // Checking the set catches interior holes as well as endpoint errors.
+    for (const {rank, earliest, latest} of RankCheck.windows(report.riders, i)) {
+      const actual = new Set(observations.filter(o => o.rank === rank).map(o => o.value));
+      assert.equal(actual.size, Math.max(0, latest - earliest + 1), source);
+      for (const t of actual) assert.ok(earliest <= t && t <= latest, source);
+    }
     const missing = [];
     for (let r = row.best; r <= row.worst; r++) if (!ranks.has(r)) missing.push(r);
     const explained = [];
